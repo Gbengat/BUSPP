@@ -55,6 +55,23 @@
       .no-print { display: none !important; }
       body { padding-bottom: 0 !important; }
     }
+
+    .tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: help;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .tip:hover { background: #cbd5e1; color: #0f172a; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -85,7 +102,7 @@
       <div class="hidden md:flex items-center gap-1.5 bg-navy-950/90 p-1 rounded-xl border border-slate-800">
         <button id="btn-mode-coordinator" onclick="switchMode('coordinator')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 bg-bu-blue text-white shadow-xs min-h-[38px]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          <span>Coordinator</span>
+          <span>Admin / Coord</span>
         </button>
         <button id="btn-mode-assessor" onclick="switchMode('assessor')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white min-h-[38px]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
@@ -97,11 +114,12 @@
         </button>
       </div>
 
-      <!-- Desktop Active Actor Selector + Mobile Hamburger -->
+      <!-- Desktop Active Actor Badge + Mobile Hamburger -->
       <div class="flex items-center gap-2">
-        <div class="hidden lg:flex items-center gap-1.5 bg-navy-950/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
-          <span class="text-[10px] font-mono uppercase text-bu-gold font-semibold">WHO:</span>
-          <select id="active-actor-select" onchange="switchActiveActor(this.value)" class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer pr-1 max-w-[190px] truncate"></select>
+        <div id="header-actor-pill" class="hidden lg:flex items-center gap-1.5 bg-navy-950/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+          <span class="text-[10px] font-mono uppercase text-bu-gold font-semibold">SIGNED IN:</span>
+          <span id="header-actor-name" class="text-xs font-medium text-white truncate max-w-[170px]">Not Authenticated</span>
+          <button id="header-actor-signout" onclick="logoutCoordinator()" class="hidden ml-1 text-[10px] font-semibold text-rose-300 hover:text-rose-200 underline">Sign Out</button>
         </div>
         <button onclick="toggleMobileDrawer()" aria-label="Open Navigation Menu" class="md:hidden p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white min-w-[44px] min-h-[44px] flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -109,8 +127,8 @@
       </div>
     </div>
 
-    <!-- Secondary School Scope Bar (Coordinator Mode) -->
-    <div id="school-scope-bar" class="bg-navy-850 border-t border-slate-800/80">
+    <!-- Secondary School Scope Bar (Coordinator Mode, Only When Authenticated) -->
+    <div id="school-scope-bar" class="hidden bg-navy-850 border-t border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-slate-300 font-medium hidden sm:inline">School Scope:</span>
@@ -141,7 +159,7 @@
         <div class="flex items-center justify-between border-b border-slate-800 pb-4">
           <div>
             <p class="font-bold text-base text-bu-gold">BUSPP Menu</p>
-            <p class="text-[11px] text-slate-300">Switch Portal or Governance Actor</p>
+            <p class="text-[11px] text-slate-300">Switch Portal</p>
           </div>
           <button onclick="toggleMobileDrawer()" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white min-w-[44px] min-h-[44px]">✕</button>
         </div>
@@ -149,7 +167,7 @@
         <div class="space-y-2">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Active Portal</p>
           <button onclick="switchMode('coordinator'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-bu-blue text-left text-sm font-semibold min-h-[44px]">
-            <span>Coordinator Dashboard</span>
+            <span>Admin / Coordinator Login</span>
           </button>
           <button onclick="switchMode('assessor'); toggleMobileDrawer();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-bu-blue text-left text-sm font-semibold min-h-[44px]">
             <span>Lecturer PIN Portal</span>
@@ -159,15 +177,11 @@
           </button>
         </div>
 
-        <div class="space-y-2 border-t border-slate-800 pt-4">
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-bu-gold">Active Operator (WHO)</label>
-          <select id="mobile-actor-select" onchange="switchActiveActor(this.value)" class="w-full bg-navy-950 text-white border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium min-h-[44px]"></select>
-        </div>
-
-        <div class="space-y-2 border-t border-slate-800 pt-4">
+        <div id="mobile-admin-actions" class="hidden space-y-2 border-t border-slate-800 pt-4">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quick Actions</p>
           <button onclick="openAddSchoolModal(); toggleMobileDrawer();" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium text-bu-gold bg-amber-500/10 border border-amber-400/25 min-h-[44px]">+ Add School / Dept</button>
           <button onclick="openAddLecturerModal(); toggleMobileDrawer();" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-medium text-slate-200 bg-slate-800 min-h-[44px]">+ Register Lecturer</button>
+          <button onclick="logoutCoordinator(); toggleMobileDrawer();" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold text-rose-300 bg-rose-500/10 border border-rose-400/25 min-h-[44px]">Sign Out Admin</button>
         </div>
       </div>
       <p class="text-[10px] text-slate-400 pt-6 border-t border-slate-800">BUSPP • Strict Same-Dept Isolation</p>
@@ -178,454 +192,513 @@
   <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 max-w-sm md:w-full pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: COORDINATOR & SUPER ADMIN DASHBOARD                           -->
+  <!-- VIEW 1: SUPER ADMIN & COORDINATOR LOGIN + DASHBOARD                   -->
   <!-- ===================================================================== -->
   <main id="view-coordinator" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6">
 
-    <!-- Header Banner -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-bu-blue mb-1">
-          <span id="banner-school-name">All University Schools</span>
-          <span>•</span>
-          <span>2025/2026 Session</span>
-          <span class="hidden sm:inline">•</span>
-          <span class="text-emerald-700">Same-Department Isolation Active</span>
+    <!-- GOVERNANCE LOGIN SCREEN -->
+    <div id="coordinator-login-screen" class="max-w-md mx-auto py-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <div class="bg-navy-900 px-6 py-5 text-white">
+          <h2 class="text-xl font-bold">Login to BUSPP</h2>
         </div>
-        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Project Coordination &amp; Security Control</h1>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-add-coordinator" onclick="openAddCoordinatorModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 shadow-2xs transition min-h-[44px]">
-          <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-          <span>Add Coordinator</span>
-        </button>
-        <button onclick="openAddLecturerModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-2xs transition min-h-[44px]">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-          <span>Add Lecturer</span>
-        </button>
-        <button onclick="openCredentialSlipsModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-white hover:bg-slate-800 shadow-2xs transition min-h-[44px]">
-          <svg class="w-4 h-4 text-bu-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-          <span>Printable Slips</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- KPI Summary Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Schools / Depts</span>
-        <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
-          <span id="kpi-schools" class="text-2xl font-extrabold text-slate-900 tabular-nums">4</span>
-          <span id="kpi-depts-sub" class="text-[11px] text-bu-blue font-semibold">6 Depts</span>
-        </div>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Groups of 3</span>
-        <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
-          <span id="kpi-groups" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</span>
-          <span id="kpi-students-sub" class="text-[11px] text-slate-500 font-medium">0 Students</span>
-        </div>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Lecturers</span>
-        <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
-          <span id="kpi-lecturers" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</span>
-          <span id="kpi-pin-alerts" class="text-[11px] font-semibold text-amber-600">0 Resets</span>
-        </div>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Graded Students</span>
-        <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
-          <span id="kpi-graded" class="text-2xl font-extrabold text-emerald-700 tabular-nums">0</span>
-          <span id="kpi-audit-count" class="text-[11px] font-mono font-semibold text-slate-500">0 logs</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Primary Tab Navigation -->
-    <div class="border-b border-slate-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-      <nav class="flex space-x-2 sm:space-x-6 min-w-max pb-1 sm:pb-0" aria-label="Coordinator Sections">
-        <button onclick="switchTab('grouping')" id="tab-btn-grouping" class="tab-btn border-b-2 border-bu-blue text-bu-blue py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-semibold flex items-center gap-1.5 min-h-[44px]">
-          <span>Groups &amp; Intake</span>
-        </button>
-        <button onclick="switchTab('pins')" id="tab-btn-pins" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
-          <span>PIN-Reset Panel</span>
-        </button>
-        <button onclick="switchTab('student-pins')" id="tab-btn-student-pins" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
-          <span>Student PINs</span>
-        </button>
-        <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
-          <span>Defense Schedule</span>
-        </button>
-        <button onclick="switchTab('register')" id="tab-btn-register" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
-          <span>Score Register</span>
-        </button>
-        <button onclick="switchTab('audit')" id="tab-btn-audit" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
-          <span>Audit Log</span>
-          <span id="badge-audit-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-mono">0</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- TAB 1: STUDENT INTAKE & STRICT SAME-DEPARTMENT GROUPS OF 3 -->
-    <div id="panel-grouping" class="tab-panel space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div class="px-4 sm:px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <form onsubmit="handleCoordinatorLogin(event)" class="p-5 sm:p-6 space-y-4">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Student Intake &amp; Auto-Grouping (Strict Same-Department Rule)</h2>
-            <p class="text-xs text-slate-600">IFT is grouped strictly with IFT, SENG with SENG, CSC with CSC, EEE with EEE, etc. Cross-department groups are blocked &amp; audited.</p>
+            <label for="coord-login-select" class="block text-xs font-semibold text-slate-700 mb-1">Governance Profile</label>
+            <select id="coord-login-select" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
           </div>
-          <div class="grid grid-cols-3 rounded-lg bg-slate-200/80 p-1 gap-1 w-full lg:w-auto">
-            <button onclick="switchIntakeMode('manual')" id="intake-btn-manual" class="px-3 py-2 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition min-h-[38px]">Manual</button>
-            <button onclick="switchIntakeMode('paste')" id="intake-btn-paste" class="px-3 py-2 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition min-h-[38px]">Copy-Paste</button>
-            <button onclick="switchIntakeMode('excel')" id="intake-btn-excel" class="px-3 py-2 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition min-h-[38px]">Excel (.xlsx)</button>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="coord-login-pin" class="text-xs font-semibold text-slate-700">6-Digit PIN</label>
+              <button type="button" onclick="autofillSelectedCoordinatorPin()" class="text-xs font-semibold text-bu-blue hover:underline">Autofill Demo PIN</button>
+            </div>
+            <input id="coord-login-pin" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}" required placeholder="••••••" autocomplete="current-password" class="w-full px-4 py-3 text-center font-mono text-2xl tracking-[0.45em] border border-slate-300 rounded-xl min-h-[52px]" />
           </div>
-        </div>
+          <div id="coord-login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+          <button type="submit" class="w-full py-3 rounded-xl text-sm font-semibold bg-bu-blue text-white hover:bg-blue-700 min-h-[48px] transition">
+            Verify PIN &amp; Open Governance Console
+          </button>
 
-        <!-- MODE 1: MANUAL ENTRY (LOCKED TO ONE SCHOOL + ONE DEPARTMENT) -->
-        <div id="intake-panel-manual" class="p-4 sm:p-5">
-          <form onsubmit="handleManualGroupSubmit(event)" class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Target School *</label>
-                <select id="manual-school" onchange="onManualSchoolChange()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Department (Locked) *</label>
-                <select id="manual-dept" onchange="syncManualDeptLocks()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Supervisor *</label>
-                <select id="manual-supervisor" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Project Title</label>
-                <input id="manual-topic" type="text" maxlength="140" placeholder="e.g., Campus Smart Grid" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-bu-blue">Student 1 (Leader) *</span>
-                  <span class="manual-dept-pill text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">IFT</span>
-                </div>
-                <input id="m-s1-matric" type="text" required placeholder="Matric No (e.g. 22/0419)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s1-name" type="text" required placeholder="Full Name" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s1-dept" type="text" placeholder="Dept override check (e.g. IFT)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s1-email" type="email" required placeholder="Email (@student.babcock.edu.ng)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s1-phone" type="tel" required placeholder="Mobile (+23480...)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-              </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-700">Student 2 (Optional)</span>
-                  <span class="manual-dept-pill text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">IFT</span>
-                </div>
-                <input id="m-s2-matric" type="text" placeholder="Matric No" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s2-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s2-dept" type="text" placeholder="Dept override check" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s2-email" type="email" placeholder="Email" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s2-phone" type="tel" placeholder="Mobile (+23480...)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-              </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-700">Student 3 (Optional)</span>
-                  <span class="manual-dept-pill text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">IFT</span>
-                </div>
-                <input id="m-s3-matric" type="text" placeholder="Matric No" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s3-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s3-dept" type="text" placeholder="Dept override check" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s3-email" type="email" placeholder="Email" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-                <input id="m-s3-phone" type="tel" placeholder="Mobile (+23480...)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
-              </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <p class="text-xs text-slate-500">Entering a mismatched department (e.g., CSC inside an IFT group) triggers a <strong class="text-rose-600">CROSS_DEPT_BLOCKED</strong> audit event.</p>
-              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold bg-bu-blue text-white hover:bg-blue-700 transition min-h-[44px]">
-                Create Same-Dept Group
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- MODE 2: BULK COPY-PASTE (AUTO-PARTITIONED STRICTLY BY DEPARTMENT) -->
-        <div id="intake-panel-paste" class="hidden p-4 sm:p-5 space-y-4">
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="lg:col-span-2 space-y-2">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <label class="text-xs font-semibold text-slate-700">Paste Rows: <span class="font-mono text-slate-500">Matric No, Full Name, Department, Email, Mobile</span></label>
-                <button type="button" onclick="insertSamplePasteData()" class="text-xs font-semibold text-bu-blue hover:underline py-1">Insert Mixed Dept Sample (IFT + SENG + CSC)</button>
-              </div>
-              <textarea id="paste-textarea" rows="6" oninput="previewPastedStudents()" placeholder="22/1001, Adekunle Bello, IFT, a.bello@student.babcock.edu.ng, +2348031112233&#10;22/1002, Chidinma Okafor, SENG, c.okafor@student.babcock.edu.ng, +2348052223344" class="w-full p-3 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
-            </div>
-            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3 flex flex-col justify-between">
-              <div class="space-y-3">
+          <!-- Collapsible Demo Credentials Helper -->
+          <details class="rounded-xl border border-slate-200 bg-slate-50 text-xs">
+            <summary class="px-3.5 py-2.5 font-semibold text-slate-700 cursor-pointer select-none min-h-[40px] flex items-center justify-between">
+              <span>Demo Admin &amp; Coordinator PINs</span>
+              <span class="text-slate-400 text-[10px]">Tap to toggle</span>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1 space-y-2 border-t border-slate-200/80 text-slate-600">
+              <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-amber-200">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Target School</label>
-                  <select id="paste-school-select" onchange="previewPastedStudents()" class="w-full px-3 py-2 text-xs font-medium border border-slate-300 rounded-lg bg-white min-h-[40px]"></select>
+                  <p class="font-bold text-slate-900">Super Admin <span class="text-[10px] font-mono text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">All Schools</span></p>
+                  <p class="text-[11px] font-mono">SUPERADMIN • PIN: <strong class="text-bu-blue">990011</strong></p>
                 </div>
-                <div id="paste-preview-summary" class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
-                  Paste rows to preview strict per-department grouping.
-                </div>
+                <button type="button" onclick="fillDemoActor('ACT-ADMIN', '990011')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-900 font-semibold hover:bg-amber-100 min-h-[34px]">Fill</button>
               </div>
-              <button type="button" onclick="commitPastedGroups()" id="btn-commit-paste" disabled class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-bu-blue text-white hover:bg-blue-700 disabled:opacity-40 transition min-h-[44px]">
-                Partition Strictly by Dept
-              </button>
+              <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-slate-200">
+                <div>
+                  <p class="font-bold text-slate-900">Dr. Tunde Ogunleye <span class="text-[10px] font-mono text-slate-500">SOC Coord</span></p>
+                  <p class="text-[11px] font-mono">BU/SOC/002 • PIN: <strong class="text-bu-blue">112233</strong></p>
+                </div>
+                <button type="button" onclick="fillDemoActor('ACT-SOC', '112233')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-bu-blue font-semibold hover:bg-blue-100 min-h-[34px]">Fill</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-slate-200">
+                <div>
+                  <p class="font-bold text-slate-900">Engr. Mrs. B. Alabi <span class="text-[10px] font-mono text-slate-500">SOE Coord</span></p>
+                  <p class="text-[11px] font-mono">BU/SOE/003 • PIN: <strong class="text-bu-blue">223344</strong></p>
+                </div>
+                <button type="button" onclick="fillDemoActor('ACT-SOE', '223344')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-bu-blue font-semibold hover:bg-blue-100 min-h-[34px]">Fill</button>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- MODE 3: EXCEL UPLOAD -->
-        <div id="intake-panel-excel" class="hidden p-4 sm:p-5">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-              <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Step 1 • Template</span>
-              <h3 class="text-sm font-bold text-slate-900">Download Excel Template (.xlsx)</h3>
-              <p class="text-xs text-slate-600">Columns: <strong class="font-mono">Matric No, Full Name, Department, Email, Mobile</strong> (optional School &amp; Project Title). Auto-groups strictly within each department.</p>
-              <button type="button" onclick="downloadExcelTemplate()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 min-h-[44px]">
-                <span>Download Template (.xlsx)</span>
-              </button>
-            </div>
-            <div class="p-4 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/30 space-y-3">
-              <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800">Step 2 • Upload</span>
-              <h3 class="text-sm font-bold text-slate-900">Upload Filled Spreadsheet</h3>
-              <p class="text-xs text-slate-600">Sanitizes formula injection (<code class="font-mono">= + - @</code>) and isolates students by department before forming groups of 3.</p>
-              <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelFileUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-bu-blue file:text-white cursor-pointer" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Supervisors & Project Groups -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div class="px-4 sm:px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">Supervisors &amp; Project Groups (Department-Isolated)</h3>
-            <p class="text-xs text-slate-500">Internal assessors stay hidden from students. Optional External Examiner can be toggled per group.</p>
-          </div>
-          <span id="groups-table-count-label" class="text-xs font-mono font-semibold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0 w-fit">0 Groups</span>
-        </div>
-        <div id="groups-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4">Group • School • Dept</th>
-                <th class="py-3 px-4">Members (Same Dept Only)</th>
-                <th class="py-3 px-4">Project Title</th>
-                <th class="py-3 px-4">Supervisor</th>
-                <th class="py-3 px-4">Assessors (Hidden) &amp; External</th>
-                <th class="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="groups-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-          </table>
-        </div>
+          </details>
+        </form>
       </div>
     </div>
 
-    <!-- TAB 2: COORDINATOR PIN-RESET PANEL -->
-    <div id="panel-pins" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-          <input id="pin-search-input" oninput="renderPinTable()" type="text" placeholder="Search lecturer, Staff ID, dept..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
-          <select id="pin-status-filter" onchange="renderPinTable()" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
-            <option value="all">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Reset Required">Reset Required</option>
-            <option value="Locked">Locked</option>
-          </select>
-        </div>
-        <button onclick="bulkResetSelected()" id="btn-bulk-reset" disabled class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-40 transition min-h-[44px]">
-          Bulk Reset Selected (<span id="selected-count">0</span>)
-        </button>
-      </div>
+    <!-- AUTHENTICATED COORDINATOR / SUPER ADMIN WORKSPACE -->
+    <div id="coordinator-workspace" class="hidden space-y-5 sm:space-y-6">
 
-      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div id="pin-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 pl-4 pr-2 w-10"><input type="checkbox" onchange="toggleSelectAllLecturers(this)" class="rounded" /></th>
-                <th class="py-3 px-3">Lecturer &amp; Staff ID</th>
-                <th class="py-3 px-3">6-Digit PIN (Auto-Mask 15s)</th>
-                <th class="py-3 px-3">Status</th>
-                <th class="py-3 pl-3 pr-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="pin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2B: STUDENT PIN-RESET & DIRECTORY (COORDINATOR) -->
-    <div id="panel-student-pins" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-          <input id="stu-pin-search" oninput="renderStudentPinTable()" type="text" placeholder="Search student name, Matric No, dept..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
-          <select id="stu-pin-status-filter" onchange="renderStudentPinTable()" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
-            <option value="all">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Reset Required">Reset Required</option>
-            <option value="Locked">Locked</option>
-          </select>
-        </div>
-        <div class="text-xs text-slate-500">
-          Scoped to <strong id="stu-pin-scope-label" class="text-slate-800">All Schools</strong> • Salted SHA-256
-        </div>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div id="stu-pin-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4">Student &amp; Dept</th>
-                <th class="py-3 px-3">Group</th>
-                <th class="py-3 px-3">Contact (Email / Mobile)</th>
-                <th class="py-3 px-3">6-Digit PIN (Auto-Mask 15s)</th>
-                <th class="py-3 px-3">Status</th>
-                <th class="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="stu-pin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: CONFLICT-FREE DEFENSE SCHEDULE (PROPOSAL & FINAL ONLY) -->
-    <div id="panel-schedule" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4 h-fit">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Schedule Defense Venue</h2>
-            <p class="text-xs text-slate-500">Proposal Defense and Final Defense only. Checks venue, supervisor, and assessor conflicts.</p>
+      <!-- Header Banner -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-bu-blue mb-1">
+            <span id="banner-school-name">All University Schools</span>
+            <span>•</span>
+            <span>2025/2026 Session</span>
+            <span class="hidden sm:inline">•</span>
+            <span class="text-emerald-700">Same-Department Isolation Active</span>
           </div>
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Project Group</label>
-              <select id="sched-group" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Defense Stage</label>
-              <select id="sched-stage" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
-                <option value="Proposal">Proposal Defense</option>
-                <option value="Final">Final Defense</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Venue / Hall</label>
-              <select id="sched-room" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
-                <option value="SAT Hall A (Computing Lab)">SAT Hall A (Computing Lab)</option>
-                <option value="Engineering Auditorium 1">Engineering Auditorium 1</option>
-                <option value="BBS Management Boardroom">BBS Management Boardroom</option>
-                <option value="Science Complex Seminar Room">Science Complex Seminar Room</option>
-                <option value="EAH Main Lecture Theatre">EAH Main Lecture Theatre</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Date &amp; Time</label>
-              <select id="sched-slot" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
-                <option value="Mon, Jan 12 • 09:00 AM">Mon, Jan 12 • 09:00 AM</option>
-                <option value="Mon, Jan 12 • 11:00 AM">Mon, Jan 12 • 11:00 AM</option>
-                <option value="Tue, Jan 13 • 10:00 AM">Tue, Jan 13 • 10:00 AM</option>
-                <option value="Wed, Jan 14 • 02:00 PM">Wed, Jan 14 • 02:00 PM</option>
-                <option value="Fri, Jan 16 • 09:00 AM">Fri, Jan 16 • 09:00 AM</option>
-              </select>
-            </div>
-          </div>
-          <div id="conflict-alert-box" class="p-3 rounded-xl text-xs border"></div>
-          <button id="btn-save-schedule" onclick="saveDefenseSchedule()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-bu-blue text-white hover:bg-blue-700 disabled:opacity-40 transition min-h-[44px]">
-            Confirm Defense Slot
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Project Coordination &amp; Security Control</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-add-coordinator" onclick="openAddCoordinatorModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 shadow-2xs transition min-h-[44px]">
+            <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Add Coordinator</span>
+          </button>
+          <button onclick="openAddLecturerModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-2xs transition min-h-[44px]">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+            <span>Add Lecturer</span>
+          </button>
+          <button onclick="openCredentialSlipsModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-white hover:bg-slate-800 shadow-2xs transition min-h-[44px]">
+            <svg class="w-4 h-4 text-bu-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Printable Slips</span>
+          </button>
+          <button onclick="logoutCoordinator()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 shadow-2xs transition min-h-[44px]">
+            <span>Sign Out</span>
           </button>
         </div>
+      </div>
 
-        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div class="px-4 sm:px-5 py-4 border-b border-slate-200 bg-slate-50/70">
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Confirmed Defense Timetable (Proposal &amp; Final)</h2>
+      <!-- KPI Summary Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Schools / Depts</span>
+          <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
+            <span id="kpi-schools" class="text-2xl font-extrabold text-slate-900 tabular-nums">4</span>
+            <span id="kpi-depts-sub" class="text-[11px] text-bu-blue font-semibold">6 Depts</span>
           </div>
-          <div id="schedule-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Groups of 3</span>
+          <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
+            <span id="kpi-groups" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</span>
+            <span id="kpi-students-sub" class="text-[11px] text-slate-500 font-medium">0 Students</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Lecturers</span>
+          <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
+            <span id="kpi-lecturers" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</span>
+            <span id="kpi-pin-alerts" class="text-[11px] font-semibold text-amber-600">0 Resets</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Graded Students</span>
+          <div class="mt-1.5 flex items-baseline justify-between flex-wrap gap-1">
+            <span id="kpi-graded" class="text-2xl font-extrabold text-emerald-700 tabular-nums">0</span>
+            <span id="kpi-audit-count" class="text-[11px] font-mono font-semibold text-slate-500">0 logs</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary Tab Navigation -->
+      <div class="border-b border-slate-200 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <nav class="flex space-x-2 sm:space-x-6 min-w-max pb-1 sm:pb-0" aria-label="Coordinator Sections">
+          <button onclick="switchTab('grouping')" id="tab-btn-grouping" class="tab-btn border-b-2 border-bu-blue text-bu-blue py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-semibold flex items-center gap-1.5 min-h-[44px]">
+            <span>Groups &amp; Intake</span>
+          </button>
+          <button onclick="switchTab('pins')" id="tab-btn-pins" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
+            <span>PIN-Reset Panel</span>
+          </button>
+          <button onclick="switchTab('student-pins')" id="tab-btn-student-pins" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
+            <span>Student PINs</span>
+          </button>
+          <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
+            <span>Defense Schedule</span>
+          </button>
+          <button onclick="switchTab('register')" id="tab-btn-register" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
+            <span>Score Register</span>
+          </button>
+          <button onclick="switchTab('audit')" id="tab-btn-audit" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-700 py-3 px-2.5 sm:px-1 text-xs sm:text-sm font-medium flex items-center gap-1.5 min-h-[44px]">
+            <span>Audit Log</span>
+            <span id="badge-audit-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-mono">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- TAB 1: STUDENT INTAKE & STRICT SAME-DEPARTMENT GROUPS OF 3 -->
+      <div id="panel-grouping" class="tab-panel space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Student Intake &amp; Auto-Grouping <span class="tip" title="Strict same-department rule: IFT with IFT, SENG with SENG, CSC with CSC, EEE with EEE. Cross-department groups are blocked &amp; audited.">i</span></h2>
+            </div>
+            <div class="grid grid-cols-3 rounded-lg bg-slate-200/80 p-1 gap-1 w-full lg:w-auto">
+              <button onclick="switchIntakeMode('manual')" id="intake-btn-manual" class="px-3 py-2 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition min-h-[38px]">Manual</button>
+              <button onclick="switchIntakeMode('paste')" id="intake-btn-paste" class="px-3 py-2 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition min-h-[38px]">Copy-Paste</button>
+              <button onclick="switchIntakeMode('excel')" id="intake-btn-excel" class="px-3 py-2 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition min-h-[38px]">Excel (.xlsx)</button>
+            </div>
+          </div>
+
+          <!-- MODE 1: MANUAL ENTRY (LOCKED TO ONE SCHOOL + ONE DEPARTMENT) -->
+          <div id="intake-panel-manual" class="p-4 sm:p-5">
+            <form onsubmit="handleManualGroupSubmit(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Target School *</label>
+                  <select id="manual-school" onchange="onManualSchoolChange()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Department (Locked) * <span class="tip" title="Entering a mismatched department triggers a CROSS_DEPT_BLOCKED audit event.">i</span></label>
+                  <select id="manual-dept" onchange="syncManualDeptLocks()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Supervisor *</label>
+                  <select id="manual-supervisor" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Project Title</label>
+                  <input id="manual-topic" type="text" maxlength="140" placeholder="e.g., Campus Smart Grid" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-bu-blue">Student 1 (Leader) *</span>
+                    <span class="manual-dept-pill text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">IFT</span>
+                  </div>
+                  <input id="m-s1-matric" type="text" required placeholder="Matric No (e.g. 22/0419)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s1-name" type="text" required placeholder="Full Name" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s1-dept" type="text" placeholder="Dept override check (e.g. IFT)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s1-email" type="email" required placeholder="Email (@student.babcock.edu.ng)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s1-phone" type="tel" required placeholder="Mobile (+23480...)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700">Student 2 (Optional)</span>
+                    <span class="manual-dept-pill text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">IFT</span>
+                  </div>
+                  <input id="m-s2-matric" type="text" placeholder="Matric No" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s2-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s2-dept" type="text" placeholder="Dept override check" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s2-email" type="email" placeholder="Email" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s2-phone" type="tel" placeholder="Mobile (+23480...)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700">Student 3 (Optional)</span>
+                    <span class="manual-dept-pill text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">IFT</span>
+                  </div>
+                  <input id="m-s3-matric" type="text" placeholder="Matric No" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s3-name" type="text" placeholder="Full Name" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s3-dept" type="text" placeholder="Dept override check" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s3-email" type="email" placeholder="Email" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                  <input id="m-s3-phone" type="tel" placeholder="Mobile (+23480...)" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white min-h-[40px]" />
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold bg-bu-blue text-white hover:bg-blue-700 transition min-h-[44px]">
+                  Create Same-Dept Group
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- MODE 2: BULK COPY-PASTE (AUTO-PARTITIONED STRICTLY BY DEPARTMENT) -->
+          <div id="intake-panel-paste" class="hidden p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 space-y-2">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <label class="text-xs font-semibold text-slate-700">Paste Rows: <span class="font-mono text-slate-500">Matric No, Full Name, Department, Email, Mobile</span></label>
+                  <button type="button" onclick="insertSamplePasteData()" class="text-xs font-semibold text-bu-blue hover:underline py-1">Insert Mixed Dept Sample (IFT + SENG + CSC)</button>
+                </div>
+                <textarea id="paste-textarea" rows="6" oninput="previewPastedStudents()" placeholder="22/1001, Adekunle Bello, IFT, a.bello@student.babcock.edu.ng, +2348031112233&#10;22/1002, Chidinma Okafor, SENG, c.okafor@student.babcock.edu.ng, +2348052223344" class="w-full p-3 text-xs font-mono border border-slate-300 rounded-xl"></textarea>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3 flex flex-col justify-between">
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target School</label>
+                    <select id="paste-school-select" onchange="previewPastedStudents()" class="w-full px-3 py-2 text-xs font-medium border border-slate-300 rounded-lg bg-white min-h-[40px]"></select>
+                  </div>
+                  <div id="paste-preview-summary" class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 space-y-1">
+                    Paste rows to preview strict per-department grouping.
+                  </div>
+                </div>
+                <button type="button" onclick="commitPastedGroups()" id="btn-commit-paste" disabled class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-bu-blue text-white hover:bg-blue-700 disabled:opacity-40 transition min-h-[44px]">
+                  Partition Strictly by Dept
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE 3: EXCEL UPLOAD -->
+          <div id="intake-panel-excel" class="hidden p-4 sm:p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Step 1 • Template</span>
+                <h3 class="text-sm font-bold text-slate-900">Download Excel Template (.xlsx)</h3>
+                <details class="text-xs text-slate-600"><summary class="cursor-pointer font-semibold text-slate-700">Template columns</summary><p class="mt-1 font-mono text-[11px]">Matric No, Full Name, Department, Email, Mobile (optional School &amp; Project Title)</p></details>
+                <button type="button" onclick="downloadExcelTemplate()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 min-h-[44px]">
+                  <span>Download Template (.xlsx)</span>
+                </button>
+              </div>
+              <div class="p-4 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/30 space-y-3">
+                <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800">Step 2 • Upload</span>
+                <h3 class="text-sm font-bold text-slate-900">Upload Filled Spreadsheet</h3>
+                <details class="text-xs text-slate-600"><summary class="cursor-pointer font-semibold text-slate-700">Security &amp; grouping rules</summary><p class="mt-1">Sanitizes formula injection (<code class="font-mono">= + - @</code>) and isolates students by department before forming groups of 3.</p></details>
+                <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelFileUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-bu-blue file:text-white cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supervisors & Project Groups -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-4 sm:px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Supervisors &amp; Project Groups <span class="tip" title="Department-isolated. Internal assessors stay hidden from students. Optional External Examiner can be toggled per group.">i</span></h3>
+            </div>
+            <span id="groups-table-count-label" class="text-xs font-mono font-semibold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0 w-fit">0 Groups</span>
+          </div>
+          <div id="groups-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-4">Stage</th>
-                  <th class="py-3 px-4">Date &amp; Time</th>
-                  <th class="py-3 px-4">Venue</th>
-                  <th class="py-3 px-4">Group</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 text-right">Action</th>
+                  <th class="py-3 px-4">Group • School • Dept</th>
+                  <th class="py-3 px-4">Members (Same Dept Only)</th>
+                  <th class="py-3 px-4">Project Title</th>
+                  <th class="py-3 px-4">Supervisor</th>
+                  <th class="py-3 px-4">Assessors (Hidden) &amp; External</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="schedule-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              <tbody id="groups-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 4: MASTER SCORE REGISTER -->
-    <div id="panel-register" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Master Defense Score Register</h2>
-          <p class="text-xs text-slate-500">Without External Examiner: Proposal 30% + Final 70%. With External Examiner: Proposal 30% + Final 50% + External 20%.</p>
-        </div>
-        <button onclick="exportMasterCSV()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 min-h-[44px]">
-          Export Senate CSV
-        </button>
-      </div>
-      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[700px]">
-          <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <th class="py-3 px-4">Group &amp; Dept</th>
-              <th class="py-3 px-4">Students</th>
-              <th class="py-3 px-4 text-center">Proposal Defense</th>
-              <th class="py-3 px-4 text-center">Final Defense</th>
-              <th class="py-3 px-4 text-center">External Examiner</th>
-              <th class="py-3 px-4 text-center">Weighted Total</th>
-              <th class="py-3 px-4 text-center">Grade</th>
-            </tr>
-          </thead>
-          <tbody id="register-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB 5: TAMPER-EVIDENT AUDIT LOG -->
-    <div id="panel-audit" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold text-slate-900">SHA-256 Hash-Chained Audit Log</h2>
-            <span id="audit-integrity-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Chain Intact</span>
+      <!-- TAB 2: COORDINATOR PIN-RESET PANEL -->
+      <div id="panel-pins" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            <input id="pin-search-input" oninput="renderPinTable()" type="text" placeholder="Search lecturer, Staff ID, dept..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
+            <select id="pin-status-filter" onchange="renderPinTable()" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
+              <option value="all">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Reset Required">Reset Required</option>
+              <option value="Locked">Locked</option>
+            </select>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Immutable record of WHO made WHAT change (Before → After) and WHEN (UTC), including <span class="font-mono text-rose-600">CROSS_DEPT_BLOCKED</span> events.</p>
+          <button onclick="bulkResetSelected()" id="btn-bulk-reset" disabled class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-40 transition min-h-[44px]">
+            Bulk Reset Selected (<span id="selected-count">0</span>)
+          </button>
         </div>
-        <div class="flex gap-2">
-          <button onclick="verifyAuditChainIntegrity(true)" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200 min-h-[44px]">Verify Chain</button>
-          <button onclick="exportAuditLogCSV()" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-navy-900 text-white min-h-[44px]">Export CSV</button>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div id="pin-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 pl-4 pr-2 w-10"><input type="checkbox" onchange="toggleSelectAllLecturers(this)" class="rounded" /></th>
+                  <th class="py-3 px-3">Lecturer &amp; Staff ID</th>
+                  <th class="py-3 px-3">6-Digit PIN (Auto-Mask 15s)</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 pl-3 pr-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[680px]">
-          <thead>
-            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <th class="py-3 px-4">WHEN (UTC)</th>
-              <th class="py-3 px-4">WHO (Actor)</th>
-              <th class="py-3 px-4">Action</th>
-              <th class="py-3 px-4">Before → After</th>
-              <th class="py-3 px-4">SHA-256 Hash</th>
-            </tr>
-          </thead>
-          <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
-        </table>
+
+      <!-- TAB 2B: STUDENT PIN-RESET & DIRECTORY (COORDINATOR) -->
+      <div id="panel-student-pins" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            <input id="stu-pin-search" oninput="renderStudentPinTable()" type="text" placeholder="Search student name, Matric No, dept..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
+            <select id="stu-pin-status-filter" onchange="renderStudentPinTable()" class="px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
+              <option value="all">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Reset Required">Reset Required</option>
+              <option value="Locked">Locked</option>
+            </select>
+          </div>
+          <div class="text-xs text-slate-500">
+            Scoped to <strong id="stu-pin-scope-label" class="text-slate-800">All Schools</strong> • Salted SHA-256
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div id="stu-pin-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Student &amp; Dept</th>
+                  <th class="py-3 px-3">Group</th>
+                  <th class="py-3 px-3">Contact (Email / Mobile)</th>
+                  <th class="py-3 px-3">6-Digit PIN (Auto-Mask 15s)</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stu-pin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CONFLICT-FREE DEFENSE SCHEDULE (PROPOSAL & FINAL ONLY) -->
+      <div id="panel-schedule" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4 h-fit">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Schedule Defense Venue <span class="tip" title="Proposal &amp; Final Defense only. Checks venue, supervisor, and assessor conflicts.">i</span></h2>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Project Group</label>
+                <select id="sched-group" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Defense Stage</label>
+                <select id="sched-stage" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
+                  <option value="Proposal">Proposal Defense</option>
+                  <option value="Final">Final Defense</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Venue / Hall</label>
+                <select id="sched-room" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
+                  <option value="SAT Hall A (Computing Lab)">SAT Hall A (Computing Lab)</option>
+                  <option value="Engineering Auditorium 1">Engineering Auditorium 1</option>
+                  <option value="BBS Management Boardroom">BBS Management Boardroom</option>
+                  <option value="Science Complex Seminar Room">Science Complex Seminar Room</option>
+                  <option value="EAH Main Lecture Theatre">EAH Main Lecture Theatre</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Date &amp; Time</label>
+                <select id="sched-slot" onchange="checkScheduleConflict()" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]">
+                  <option value="Mon, Jan 12 • 09:00 AM">Mon, Jan 12 • 09:00 AM</option>
+                  <option value="Mon, Jan 12 • 11:00 AM">Mon, Jan 12 • 11:00 AM</option>
+                  <option value="Tue, Jan 13 • 10:00 AM">Tue, Jan 13 • 10:00 AM</option>
+                  <option value="Wed, Jan 14 • 02:00 PM">Wed, Jan 14 • 02:00 PM</option>
+                  <option value="Fri, Jan 16 • 09:00 AM">Fri, Jan 16 • 09:00 AM</option>
+                </select>
+              </div>
+            </div>
+            <div id="conflict-alert-box" class="p-3 rounded-xl text-xs border"></div>
+            <button id="btn-save-schedule" onclick="saveDefenseSchedule()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-bu-blue text-white hover:bg-blue-700 disabled:opacity-40 transition min-h-[44px]">
+              Confirm Defense Slot
+            </button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="px-4 sm:px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Confirmed Defense Timetable (Proposal &amp; Final)</h2>
+            </div>
+            <div id="schedule-mobile-cards" class="md:hidden divide-y divide-slate-100"></div>
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Stage</th>
+                    <th class="py-3 px-4">Date &amp; Time</th>
+                    <th class="py-3 px-4">Venue</th>
+                    <th class="py-3 px-4">Group</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: MASTER SCORE REGISTER -->
+      <div id="panel-register" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Master Defense Score Register <span class="tip" title="Standard: Proposal 30% + Final 70%. With External Examiner: Proposal 30% + Final 50% + External 20%.">i</span></h2>
+          </div>
+          <button onclick="exportMasterCSV()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 min-h-[44px]">
+            Export Senate CSV
+          </button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Group &amp; Dept</th>
+                <th class="py-3 px-4">Students</th>
+                <th class="py-3 px-4 text-center">Proposal Defense</th>
+                <th class="py-3 px-4 text-center">Final Defense</th>
+                <th class="py-3 px-4 text-center">External Examiner</th>
+                <th class="py-3 px-4 text-center">Weighted Total</th>
+                <th class="py-3 px-4 text-center">Grade</th>
+              </tr>
+            </thead>
+            <tbody id="register-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: TAMPER-EVIDENT AUDIT LOG -->
+      <div id="panel-audit" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-bold text-slate-900">SHA-256 Hash-Chained Audit Log <span class="tip" title="Immutable UTC record of WHO made WHAT change (Before → After), including CROSS_DEPT_BLOCKED events.">i</span></h2>
+              <span id="audit-integrity-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Chain Intact</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="verifyAuditChainIntegrity(true)" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200 min-h-[44px]">Verify Chain</button>
+            <button onclick="exportAuditLogCSV()" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-navy-900 text-white min-h-[44px]">Export CSV</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">WHEN (UTC)</th>
+                <th class="py-3 px-4">WHO (Actor)</th>
+                <th class="py-3 px-4">Action</th>
+                <th class="py-3 px-4">Before → After</th>
+                <th class="py-3 px-4">SHA-256 Hash</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </main>
@@ -639,11 +712,7 @@
     <div id="assessor-login-screen" class="max-w-md mx-auto">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
         <div class="bg-navy-900 px-6 py-5 text-white">
-          <span class="inline-flex px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/30 text-bu-gold text-[11px] font-medium mb-2">
-            Salted SHA-256 • 5-Attempt Lockout
-          </span>
-          <h2 class="text-xl font-bold">Lecturer &amp; Assessor Login</h2>
-          <p class="text-xs text-slate-300 mt-1">Select your profile and enter your 6-digit PIN to score assigned defense groups.</p>
+          <h2 class="text-xl font-bold">Login to BUSPP</h2>
         </div>
         <form onsubmit="handleAssessorLogin(event)" class="p-5 sm:p-6 space-y-4">
           <div>
@@ -710,11 +779,7 @@
     <div id="student-login-screen" class="max-w-md mx-auto">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
         <div class="bg-navy-900 px-6 py-5 text-white">
-          <span class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium mb-2">
-            Privacy-Locked • Salted SHA-256 + 5-Attempt Lockout
-          </span>
-          <h2 class="text-xl font-bold">Student Portal Login</h2>
-          <p class="text-xs text-slate-300 mt-1">Sign in with your Matric No and 6-digit PIN to view your private project profile.</p>
+          <h2 class="text-xl font-bold">Login to BUSPP</h2>
         </div>
         <form onsubmit="handleStudentLogin(event)" class="p-5 sm:p-6 space-y-4">
           <div>
@@ -793,7 +858,7 @@
     <div class="grid grid-cols-3 h-16">
       <button id="bnav-coordinator" onclick="switchMode('coordinator')" class="flex flex-col items-center justify-center gap-1 text-bu-blue font-semibold text-[11px] min-h-[44px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-        <span>Coordinator</span>
+        <span>Admin</span>
       </button>
       <button id="bnav-assessor" onclick="switchMode('assessor')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px] min-h-[44px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
@@ -987,9 +1052,15 @@
           <label for="new-coord-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Title &amp; Name *</label>
           <input id="new-coord-name" type="text" required placeholder="e.g. Dr. Kemi Adewale" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl min-h-[44px]" />
         </div>
-        <div>
-          <label for="new-coord-id" class="block text-xs font-semibold text-slate-700 mb-1">Staff ID *</label>
-          <input id="new-coord-id" type="text" required placeholder="e.g. BU/SOC/018" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase border border-slate-300 rounded-xl min-h-[44px]" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="new-coord-id" class="block text-xs font-semibold text-slate-700 mb-1">Staff ID *</label>
+            <input id="new-coord-id" type="text" required placeholder="e.g. BU/SOC/018" class="w-full px-3.5 py-2.5 text-sm font-mono uppercase border border-slate-300 rounded-xl min-h-[44px]" />
+          </div>
+          <div>
+            <label for="new-coord-pin" class="block text-xs font-semibold text-slate-700 mb-1">Initial 6-Digit PIN *</label>
+            <input id="new-coord-pin" type="text" maxlength="6" pattern="\d{6}" required class="w-full px-3.5 py-2.5 text-sm font-mono font-bold border border-slate-300 rounded-xl bg-slate-50 min-h-[44px]" />
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-add-coordinator')" class="px-4 py-2.5 text-xs font-medium text-slate-600 min-h-[44px]">Cancel</button>
@@ -1062,7 +1133,7 @@
 
     const state = {
       selectedSchoolId: 'ALL',
-      activeActorId: 'ACT-ADMIN',
+      activeActorId: null,
       activeResetLecturerId: null,
       activeResetStudentMatric: null,
       loggedInAssessorId: null,
@@ -1081,11 +1152,11 @@
         { id: 'SBAS', code: 'SBAS', name: 'School of Basic & Applied Sciences', departments: ['BIO'] }
       ],
       actors: [
-        { id: 'ACT-ADMIN', name: 'Prof. Adeyemi (Registry)', staffId: 'BU/ADM/001', role: 'Super Admin', schoolId: 'ALL' },
-        { id: 'ACT-SOC', name: 'Dr. Tunde Ogunleye', staffId: 'BU/SOC/002', role: 'School Coordinator', schoolId: 'SOC' },
-        { id: 'ACT-SOE', name: 'Engr. Mrs. B. Alabi', staffId: 'BU/SOE/003', role: 'School Coordinator', schoolId: 'SOE' },
-        { id: 'ACT-SMS', name: 'Dr. R. Akintola', staffId: 'BU/SMS/004', role: 'School Coordinator', schoolId: 'SMS' },
-        { id: 'ACT-SBAS', name: 'Dr. F. Olatunji', staffId: 'BU/SBAS/005', role: 'School Coordinator', schoolId: 'SBAS' }
+        { id: 'ACT-ADMIN', name: 'Super Admin', staffId: 'SUPERADMIN', role: 'Super Admin', schoolId: 'ALL', salt: 'adm01', pinEscrow: '990011', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'ACT-SOC', name: 'Dr. Tunde Ogunleye', staffId: 'BU/SOC/002', role: 'School Coordinator', schoolId: 'SOC', salt: 'crd01', pinEscrow: '112233', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'ACT-SOE', name: 'Engr. Mrs. B. Alabi', staffId: 'BU/SOE/003', role: 'School Coordinator', schoolId: 'SOE', salt: 'crd02', pinEscrow: '223344', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'ACT-SMS', name: 'Dr. R. Akintola', staffId: 'BU/SMS/004', role: 'School Coordinator', schoolId: 'SMS', salt: 'crd03', pinEscrow: '334455', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'ACT-SBAS', name: 'Dr. F. Olatunji', staffId: 'BU/SBAS/005', role: 'School Coordinator', schoolId: 'SBAS', salt: 'crd04', pinEscrow: '445566', pinHash: '', failedAttempts: 0, lockedUntil: 0 }
       ],
       lecturers: [
         { id: 'LEC-01', schoolId: 'SOC', staffId: 'BU/SOC/101', name: 'Dr. O. Adebayo', email: 'o.adebayo@babcock.edu.ng', officeHours: 'Mon & Wed • 11:00 AM – 2:00 PM', department: 'IFT', salt: 'sa01', pinEscrow: '482910', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0, lastLogin: 'Today, 09:14' },
@@ -1214,7 +1285,7 @@
     // 2. HASH-CHAINED AUDIT LOG
     // -----------------------------------------------------------------------
     function getActiveActor() {
-      return state.actors.find(a => a.id === state.activeActorId) || state.actors[0];
+      return state.actors.find(a => a.id === state.activeActorId) || { name: 'System', staffId: 'SYS/000', role: 'System', schoolId: 'ALL' };
     }
     async function appendAuditLog({ action, target, beforeVal, afterVal }) {
       const actor = getActiveActor();
@@ -1263,7 +1334,81 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. RBAC, LOOKUP & GRADING HELPERS
+    // 3. SUPER ADMIN & COORDINATOR LOGIN
+    // -----------------------------------------------------------------------
+    function populateCoordinatorLoginDropdown() {
+      const sel = document.getElementById('coord-login-select');
+      if (!sel) return;
+      sel.innerHTML = state.actors.map(a => `<option value="${a.id}">${a.name} — ${a.role}${a.schoolId !== 'ALL' ? ` (${a.schoolId})` : ''}</option>`).join('');
+    }
+    function fillDemoActor(actorId, pin) {
+      document.getElementById('coord-login-select').value = actorId;
+      document.getElementById('coord-login-pin').value = pin;
+    }
+    function autofillSelectedCoordinatorPin() {
+      const actor = state.actors.find(a => a.id === document.getElementById('coord-login-select').value);
+      if (actor) document.getElementById('coord-login-pin').value = actor.pinEscrow;
+    }
+    async function handleCoordinatorLogin(e) {
+      e.preventDefault();
+      const actorId = document.getElementById('coord-login-select').value;
+      const pin = document.getElementById('coord-login-pin').value.trim();
+      const err = document.getElementById('coord-login-error');
+      const actor = state.actors.find(a => a.id === actorId);
+      if (!actor) return;
+
+      if (actor.lockedUntil > Date.now()) {
+        err.classList.remove('hidden');
+        err.textContent = 'Account temporarily locked due to 5 failed attempts. Wait 15 minutes.';
+        return;
+      }
+
+      if (await hashPinWithSalt(pin, actor.salt) !== actor.pinHash) {
+        actor.failedAttempts = (actor.failedAttempts || 0) + 1;
+        if (actor.failedAttempts >= 5) {
+          actor.lockedUntil = Date.now() + 15 * 60 * 1000;
+          await appendAuditLog({ action: 'ADMIN_ACCOUNT_LOCKED', target: actor.staffId, beforeVal: 'Active', afterVal: '5 failed attempts' });
+        }
+        err.classList.remove('hidden');
+        err.textContent = `Invalid PIN (Attempt ${actor.failedAttempts}/5).`;
+        return;
+      }
+
+      actor.failedAttempts = 0;
+      err.classList.add('hidden');
+      state.activeActorId = actor.id;
+      state.selectedSchoolId = actor.role === 'Super Admin' ? 'ALL' : actor.schoolId;
+
+      document.getElementById('coord-login-pin').value = '';
+      document.getElementById('coordinator-login-screen').classList.add('hidden');
+      document.getElementById('coordinator-workspace').classList.remove('hidden');
+      document.getElementById('school-scope-bar').classList.remove('hidden');
+      document.getElementById('mobile-admin-actions').classList.remove('hidden');
+      document.getElementById('header-actor-name').textContent = `${actor.name} (${actor.role === 'Super Admin' ? 'Super Admin' : actor.schoolId})`;
+      document.getElementById('header-actor-signout').classList.remove('hidden');
+
+      await appendAuditLog({ action: 'GOVERNANCE_LOGIN', target: actor.staffId, beforeVal: 'Signed Out', afterVal: `Authenticated (${actor.role})` });
+      populateSchoolDropdowns();
+      refreshAllViews();
+      showToast('Signed In', `Welcome, ${actor.name}.`);
+    }
+    async function logoutCoordinator() {
+      const prev = getActiveActor();
+      if (state.activeActorId) {
+        await appendAuditLog({ action: 'GOVERNANCE_LOGOUT', target: prev.staffId, beforeVal: 'Active Session', afterVal: 'Signed Out' });
+      }
+      state.activeActorId = null;
+      document.getElementById('coordinator-workspace').classList.add('hidden');
+      document.getElementById('school-scope-bar').classList.add('hidden');
+      document.getElementById('mobile-admin-actions').classList.add('hidden');
+      document.getElementById('coordinator-login-screen').classList.remove('hidden');
+      document.getElementById('header-actor-name').textContent = 'Not Authenticated';
+      document.getElementById('header-actor-signout').classList.add('hidden');
+      populateCoordinatorLoginDropdown();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. RBAC, LOOKUP & GRADING HELPERS
     // -----------------------------------------------------------------------
     function getSchool(id) {
       return state.schools.find(s => s.id === id) || { id, code: id, name: id, departments: [] };
@@ -1321,7 +1466,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. STUDENT PORTAL AUTH, SETTINGS & RENDERING
+    // 5. STUDENT PORTAL AUTH, SETTINGS & RENDERING
     // -----------------------------------------------------------------------
     function findStudentRecord(matric) {
       const mNorm = sanitizeMatric(matric);
@@ -1788,10 +1933,6 @@
     // 6. COORDINATOR VIEWS & STRICT SAME-DEPARTMENT INTAKE
     // -----------------------------------------------------------------------
     function populateSchoolDropdowns() {
-      const actorHtml = state.actors.map(a => `<option value="${a.id}" ${a.id === state.activeActorId ? 'selected' : ''}>${a.name} (${a.role})</option>`).join('');
-      document.getElementById('active-actor-select').innerHTML = actorHtml;
-      document.getElementById('mobile-actor-select').innerHTML = actorHtml;
-
       document.getElementById('global-school-filter').innerHTML =
         `<option value="ALL">All Schools (${state.schools.length})</option>` +
         state.schools.map(s => `<option value="${s.id}" ${s.id === state.selectedSchoolId ? 'selected' : ''}>${s.name} (${s.code})</option>`).join('');
@@ -2572,12 +2713,16 @@
       const code = sanitizeMatric(document.getElementById('new-school-code').value).slice(0, 6);
       const dept = normalizeDeptCode(document.getElementById('new-school-dept').value);
       const coord = sanitizeText(document.getElementById('new-school-coord').value, 80);
+      const pin = generateSixDigitPin();
+      const salt = 'crd' + Math.random().toString(36).slice(2, 6);
       state.schools.push({ id: code, code, name, departments: [dept] });
-      state.actors.push({ id: 'ACT-' + code, name: coord, staffId: `BU/${code}/001`, role: 'School Coordinator', schoolId: code });
+      state.actors.push({ id: 'ACT-' + code, name: coord, staffId: `BU/${code}/001`, role: 'School Coordinator', schoolId: code, salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt), failedAttempts: 0, lockedUntil: 0 });
       await appendAuditLog({ action: 'SCHOOL_ADDED', target: code, beforeVal: 'None', afterVal: `${name} (${dept})` });
       closeModal('modal-add-school');
+      populateCoordinatorLoginDropdown();
       populateSchoolDropdowns();
       refreshAllViews();
+      showToast('School Added', `${name} created. Coordinator PIN: ${pin}`);
     }
     function openAddLecturerModal() {
       document.getElementById('new-lec-pin').value = generateSixDigitPin();
@@ -2657,6 +2802,7 @@
       if (state.selectedSchoolId !== 'ALL') {
         document.getElementById('new-coord-school').value = state.selectedSchoolId;
       }
+      document.getElementById('new-coord-pin').value = generateSixDigitPin();
       document.getElementById('modal-add-coordinator').classList.remove('hidden');
     }
     async function handleAddCoordinator(e) {
@@ -2669,20 +2815,27 @@
       const schoolId = document.getElementById('new-coord-school').value;
       const name = sanitizeText(document.getElementById('new-coord-name').value, 80);
       const staffId = sanitizeMatric(document.getElementById('new-coord-id').value);
-      if (!name || !staffId) return;
+      const pin = document.getElementById('new-coord-pin').value.trim();
+      if (!name || !staffId || !/^\d{6}$/.test(pin)) return;
 
       if (state.actors.some(a => a.staffId === staffId)) {
         showToast('Duplicate Staff ID', `${staffId} is already registered as a governance actor.`, 'warning');
         return;
       }
 
+      const salt = 'crd' + Math.random().toString(36).slice(2, 6);
       const newId = 'ACT-' + schoolId + '-' + (state.actors.length + 1);
       state.actors.push({
         id: newId,
         name,
         staffId,
         role: 'School Coordinator',
-        schoolId
+        schoolId,
+        salt,
+        pinEscrow: pin,
+        pinHash: await hashPinWithSalt(pin, salt),
+        failedAttempts: 0,
+        lockedUntil: 0
       });
 
       await appendAuditLog({
@@ -2694,9 +2847,10 @@
 
       e.target.reset();
       closeModal('modal-add-coordinator');
+      populateCoordinatorLoginDropdown();
       populateSchoolDropdowns();
       refreshAllViews();
-      showToast('Coordinator Added', `${name} is now assigned to ${schoolId} and available in the WHO switcher.`);
+      showToast('Coordinator Added', `${name} assigned to ${schoolId} with PIN ${pin}.`);
     }
     function openCredentialSlipsModal() {
       document.getElementById('pin-slips-grid').innerHTML = getFilteredLecturers().map(l => `
@@ -2711,13 +2865,6 @@
     function toggleMobileDrawer() {
       document.getElementById('mobile-drawer').classList.toggle('hidden');
     }
-    function switchActiveActor(id) {
-      state.activeActorId = id;
-      const actor = getActiveActor();
-      if (actor.role === 'School Coordinator') state.selectedSchoolId = actor.schoolId;
-      populateSchoolDropdowns();
-      refreshAllViews();
-    }
     function changeSchoolScope(id) { state.selectedSchoolId = id; refreshAllViews(); }
     function switchMode(mode) {
       ['coordinator', 'assessor', 'student'].forEach(m => {
@@ -2729,8 +2876,11 @@
           ? 'flex flex-col items-center justify-center gap-1 text-bu-blue font-semibold text-[11px] min-h-[44px]'
           : 'flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-[11px] min-h-[44px]';
       });
-      document.getElementById('school-scope-bar').classList.toggle('hidden', mode !== 'coordinator');
-      if (mode === 'coordinator') refreshAllViews();
+      document.getElementById('school-scope-bar').classList.toggle('hidden', mode !== 'coordinator' || !state.activeActorId);
+      if (mode === 'coordinator') {
+        populateCoordinatorLoginDropdown();
+        if (state.activeActorId) refreshAllViews();
+      }
       if (mode === 'assessor') populateLoginDropdown();
       if (mode === 'student') {
         if (state.loggedInStudentMatric) {
@@ -2786,6 +2936,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      for (const a of state.actors) a.pinHash = await hashPinWithSalt(a.pinEscrow, a.salt);
       for (const l of state.lecturers) l.pinHash = await hashPinWithSalt(l.pinEscrow, l.salt);
       for (const g of state.groups) {
         for (const m of g.members) {
@@ -2797,10 +2948,10 @@
           m.lockedUntil = m.lockedUntil || 0;
         }
       }
-      await appendAuditLog({ action: 'BUSPP_BOOT_INIT', target: 'Multi-School Engine', beforeVal: 'Cold Boot', afterVal: 'Privacy-Locked Student Portal + Same-Dept Isolation Active' });
+      await appendAuditLog({ action: 'BUSPP_BOOT_INIT', target: 'Multi-School Engine', beforeVal: 'Cold Boot', afterVal: 'Auth-Gated Super Admin + Coordinator + Lecturer + Student Portals' });
+      populateCoordinatorLoginDropdown();
       populateSchoolDropdowns();
       populateLoginDropdown();
-      refreshAllViews();
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
