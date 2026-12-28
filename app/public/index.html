@@ -8,6 +8,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for real Excel (.xlsx / .xls / .csv) template generation and upload parsing -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF & AutoTable for direct Senate PDF report export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -166,7 +169,7 @@
   <div id="toast-container" class="fixed bottom-5 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 max-w-sm md:w-full pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 0: UNIFIED BUSPP LOGIN (2x2 ROLE CARDS + PIN ONLY)               -->
+  <!-- VIEW 0: UNIFIED BUSPP LOGIN (2x3 ROLE CARDS + PIN ONLY)               -->
   <!-- ===================================================================== -->
   <main id="view-login" class="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12">
     <div class="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
@@ -209,7 +212,7 @@
           </div>
         </div>
 
-        <!-- 2x2 Role Selection Cards -->
+        <!-- 2x3 Role Selection Cards -->
         <form onsubmit="handleUnifiedLogin(event)" class="space-y-5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-2">Select Your Role</label>
@@ -217,7 +220,7 @@
               <!-- Super Admin -->
               <button type="button" id="role-card-superadmin" onclick="selectLoginRole('superadmin')" class="role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-300 text-left transition min-h-[64px]">
                 <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <div class="leading-tight">
+                <div class="leading-tight pr-5">
                   <span class="block text-xs font-bold text-slate-900">Super Admin</span>
                   <span class="block text-[11px] text-slate-500 mt-0.5">System Administration</span>
                 </div>
@@ -234,12 +237,32 @@
                 <span class="role-check flex absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-bu-blue text-white items-center justify-center text-[11px] font-bold">✓</span>
               </button>
 
-              <!-- Assessor -->
+              <!-- Supervisor -->
+              <button type="button" id="role-card-supervisor" onclick="selectLoginRole('supervisor')" class="role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-300 text-left transition min-h-[64px]">
+                <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                <div class="leading-tight pr-5">
+                  <span class="block text-xs font-bold text-slate-900">Supervisor</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5">Topics, Progress &amp; Approval</span>
+                </div>
+                <span class="role-check hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-bu-blue text-white items-center justify-center text-[11px] font-bold">✓</span>
+              </button>
+
+              <!-- Assessor (Internal) -->
               <button type="button" id="role-card-assessor" onclick="selectLoginRole('assessor')" class="role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-300 text-left transition min-h-[64px]">
                 <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 12l2 2 4-4"/></svg>
-                <div class="leading-tight">
-                  <span class="block text-xs font-bold text-slate-900">Assessor</span>
-                  <span class="block text-[11px] text-slate-500 mt-0.5">Supervisor &amp; Examiner</span>
+                <div class="leading-tight pr-5">
+                  <span class="block text-xs font-bold text-slate-900">Assessor (Internal)</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5">Internal Defense Examiner</span>
+                </div>
+                <span class="role-check hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-bu-blue text-white items-center justify-center text-[11px] font-bold">✓</span>
+              </button>
+
+              <!-- External Examiner (External Assessor) -->
+              <button type="button" id="role-card-external" onclick="selectLoginRole('external')" class="role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-amber-400 text-left transition min-h-[64px]">
+                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <div class="leading-tight pr-5">
+                  <span class="block text-xs font-bold text-slate-900">External Examiner</span>
+                  <span class="block text-[11px] text-slate-500 mt-0.5">External Assessor</span>
                 </div>
                 <span class="role-check hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-bu-blue text-white items-center justify-center text-[11px] font-bold">✓</span>
               </button>
@@ -247,7 +270,7 @@
               <!-- Student -->
               <button type="button" id="role-card-student" onclick="selectLoginRole('student')" class="role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-300 text-left transition min-h-[64px]">
                 <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
-                <div class="leading-tight">
+                <div class="leading-tight pr-5">
                   <span class="block text-xs font-bold text-slate-900">Student</span>
                   <span class="block text-[11px] text-slate-500 mt-0.5">Senior Project Student</span>
                 </div>
@@ -278,7 +301,9 @@
             <span class="font-bold text-slate-800">Demo PINs:</span>
             <button type="button" onclick="quickFillRole('superadmin', '990011')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">Super Admin (990011)</button> •
             <button type="button" onclick="quickFillRole('coordinator', '112233')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">Coordinator (112233)</button> •
-            <button type="button" onclick="quickFillRole('assessor', '482910')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">Assessor (482910)</button> •
+            <button type="button" onclick="quickFillRole('supervisor', '482910')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">Supervisor (482910)</button> •
+            <button type="button" onclick="quickFillRole('assessor', '482910')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">Internal Assessor (482910)</button> •
+            <button type="button" onclick="quickFillRole('external', '334455')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">External Examiner (334455)</button> •
             <button type="button" onclick="quickFillRole('student', '123456')" class="hover:text-bu-blue underline decoration-slate-300 mx-0.5">Student (123456)</button>
           </div>
         </form>
@@ -298,8 +323,6 @@
           <span id="banner-school-name">All University Schools</span>
           <span>•</span>
           <span id="banner-session-name">2025/2026 Session</span>
-          <span class="hidden sm:inline">•</span>
-          <span class="text-emerald-700">Same-Department Isolation Active</span>
         </div>
         <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Project Coordination &amp; Security Control</h1>
       </div>
@@ -546,7 +569,7 @@
                 <th class="py-3 px-4">Members (Same Dept Only)</th>
                 <th class="py-3 px-4">Project Title</th>
                 <th class="py-3 px-4">Supervisor</th>
-                <th class="py-3 px-4">Assessors (Hidden) &amp; External</th>
+                <th class="py-3 px-4">External Examiner</th>
                 <th class="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -757,23 +780,35 @@
       <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900">Master Defense Score Register</h2>
-          <p class="text-xs text-slate-500">Without External Examiner: Proposal 30% + Final 70%. With External Examiner: Proposal 30% + Final 50% + External 20%.</p>
+          <p class="text-xs text-slate-500">Supervisor (60) + Internal Assessor (40) contribute <strong>80%</strong> of the final grade. Mandatory External Examiner (20) contributes <strong>20%</strong>.</p>
         </div>
-        <button onclick="exportMasterCSV()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 min-h-[44px]">
-          Export Senate CSV
-        </button>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button id="btn-bulk-release-grades" onclick="bulkReleaseGrades()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-bu-blue text-white hover:bg-blue-700 disabled:opacity-40 transition min-h-[44px]">
+            Bulk Release Grades
+          </button>
+          <button onclick="exportMasterCSV()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 min-h-[44px]">
+            Export Senate CSV
+          </button>
+          <button onclick="exportMasterExcel()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-green-700 text-white hover:bg-green-800 min-h-[44px]">
+            Export Senate Excel
+          </button>
+          <button onclick="exportMasterPDF()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-700 text-white hover:bg-rose-800 min-h-[44px]">
+            Export Senate PDF
+          </button>
+        </div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[700px]">
+        <table class="w-full text-left border-collapse min-w-[760px]">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <th class="py-3 px-4">Group &amp; Dept</th>
+              <th class="py-3 px-4">Group • Dept</th>
               <th class="py-3 px-4">Students</th>
-              <th class="py-3 px-4 text-center">Proposal Defense</th>
-              <th class="py-3 px-4 text-center">Final Defense</th>
-              <th class="py-3 px-4 text-center">External Examiner</th>
-              <th class="py-3 px-4 text-center">Weighted Total</th>
+              <th class="py-3 px-4 text-center">Supervisor (60)</th>
+              <th class="py-3 px-4 text-center">Assessor (40)</th>
+              <th class="py-3 px-4 text-center">External (20)</th>
+              <th class="py-3 px-4 text-center">Total (100%)</th>
               <th class="py-3 px-4 text-center">Grade</th>
+              <th class="py-3 px-4 text-right">Release</th>
             </tr>
           </thead>
           <tbody id="register-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -781,19 +816,19 @@
       </div>
     </div>
 
-    <!-- TAB 5: AUDIT LOG -->
+    <!-- TAB 5: IMMUTABLE AUDIT LOG -->
     <div id="panel-audit" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold text-slate-900">Immutable Audit Log</h2>
-            <span id="audit-integrity-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Chain Intact</span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Immutable Security &amp; Grade Audit Log</h2>
+            <p class="text-xs text-slate-500">Cryptographically chained log of logins, lockouts, PIN resets, topic approvals, and grade releases.</p>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Record of WHO made WHAT change (Before → After) and WHEN (UTC).</p>
+          <span id="audit-integrity-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Chain Intact</span>
         </div>
-        <div class="flex gap-2">
-          <button onclick="verifyAuditChainIntegrity(true)" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200 min-h-[44px]">Verify Integrity</button>
-          <button onclick="exportAuditLogCSV()" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-navy-900 text-white min-h-[44px]">Export CSV</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="verifyAuditChainIntegrity(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200 hover:bg-blue-100 min-h-[40px]">Verify Chain</button>
+          <button onclick="exportAuditLogCSV()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-slate-800 min-h-[40px]">Export Audit CSV</button>
         </div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
@@ -814,7 +849,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: ASSESSOR / LECTURER GRADING PORTAL                            -->
+  <!-- VIEW 2: INTERNAL ASSESSOR / LECTURER GRADING PORTAL                   -->
   <!-- ===================================================================== -->
   <main id="view-assessor" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
     <div id="assessor-force-change-screen" class="hidden max-w-md mx-auto">
@@ -835,20 +870,49 @@
     <div id="assessor-workspace" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-blue-50 text-bu-blue text-[10px] font-bold uppercase tracking-wider mb-1">Internal Assessor</span>
           <h2 id="assessor-welcome-name" class="text-lg font-bold text-slate-900"></h2>
           <p id="assessor-welcome-spec" class="text-xs font-mono text-slate-500"></p>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
           <select id="assessor-stage-filter" onchange="renderAssessorGroups()" class="px-3 py-2.5 text-xs font-semibold border border-slate-300 rounded-xl bg-white min-h-[44px]">
-            <option value="Proposal">Proposal Defense</option>
-            <option value="Final">Final Defense</option>
-            <option value="External">External Examiner (Optional)</option>
+            <option value="Proposal">Proposal Defense (40 Marks)</option>
+            <option value="Final">Final Defense (40 Marks)</option>
           </select>
-          <button onclick="globalSignOut()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[44px]">Sign Out</button>
         </div>
       </div>
       <div id="assessor-groups-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2C: EXTERNAL EXAMINER (EXTERNAL ASSESSOR • 20 MARKS)             -->
+  <!-- ===================================================================== -->
+  <main id="view-external" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+    <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider mb-1">External Examiner • Mandatory 20%</span>
+        <h2 id="external-welcome-name" class="text-lg font-bold text-slate-900">External Examiner</h2>
+        <p id="external-welcome-spec" class="text-xs font-mono text-slate-500"></p>
+      </div>
+      <span class="text-xs text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl font-medium">
+        Rubric: Abstract (4), Lit Review (4), Methodology (4), Implementation (4), Result &amp; Conclusion (4)
+      </span>
+    </div>
+    <div id="external-groups-list" class="space-y-4"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2B: SUPERVISOR WORKSPACE (TOPICS, CORRESPONDENCE, APPROVAL)      -->
+  <!-- ===================================================================== -->
+  <main id="view-supervisor" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h2 id="supervisor-welcome-name" class="text-lg font-bold text-slate-900">Supervisor Workspace</h2>
+        <p id="supervisor-welcome-spec" class="text-xs font-mono text-slate-500">Approve topics, score projects (60 marks), track progress &amp; clear groups for defense</p>
+      </div>
+    </div>
+    <div id="supervisor-groups-list" class="space-y-4"></div>
   </main>
 
   <!-- ===================================================================== -->
@@ -878,34 +942,16 @@
   <!-- ===================================================================== -->
   <!-- MODALS                                                                -->
   <!-- ===================================================================== -->
-  <div id="modal-stu-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+  <div id="modal-group-activity" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold">Account Settings</h3>
-          <p class="text-[11px] text-slate-300">Update your contact details or rotate your 6-digit PIN</p>
+          <h3 id="activity-modal-title" class="text-base font-bold">Group Activity &amp; Writeup</h3>
+          <p class="text-[11px] text-slate-300">Proposed topics, uploaded documentation &amp; supervisor correspondence</p>
         </div>
-        <button onclick="closeModal('modal-stu-settings')" class="p-1.5 text-slate-300 hover:text-white min-w-[36px] min-h-[36px]">✕</button>
+        <button onclick="closeModal('modal-group-activity')" class="p-1.5 text-slate-300 hover:text-white min-w-[36px] min-h-[36px]">✕</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-5">
-        <form onsubmit="handleUpdateStudentContact(event)" class="space-y-3">
-          <h4 class="text-sm font-bold text-slate-900">Update My Contact Details</h4>
-          <input id="stu-edit-email" type="email" required class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 min-h-[44px]" />
-          <input id="stu-edit-phone" type="tel" required placeholder="+2348031234567" class="w-full px-3 py-2.5 text-sm font-mono border border-slate-300 rounded-xl bg-slate-50 min-h-[44px]" />
-          <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-bu-blue text-white hover:bg-blue-700 min-h-[44px]">Save Contact Details</button>
-        </form>
-        <div class="border-t border-slate-200 pt-4">
-          <form onsubmit="handleStudentSelfPinChange(event)" class="space-y-3">
-            <h4 class="text-sm font-bold text-slate-900">Change My 6-Digit PIN</h4>
-            <input id="stu-self-curr-pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="Current PIN" class="w-full px-3 py-2.5 text-sm font-mono tracking-widest border border-slate-300 rounded-xl bg-slate-50 min-h-[44px]" />
-            <div class="grid grid-cols-2 gap-2.5">
-              <input id="stu-self-new-pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="New PIN" class="w-full px-3 py-2.5 text-sm font-mono tracking-widest border border-slate-300 rounded-xl bg-slate-50 min-h-[44px]" />
-              <input id="stu-self-confirm-pin" type="password" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="Confirm" class="w-full px-3 py-2.5 text-sm font-mono tracking-widest border border-slate-300 rounded-xl bg-slate-50 min-h-[44px]" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-navy-900 text-white hover:bg-slate-800 min-h-[44px]">Update My PIN</button>
-          </form>
-        </div>
-      </div>
+      <div id="activity-modal-body" class="p-5 overflow-y-auto space-y-4"></div>
     </div>
   </div>
 
@@ -966,6 +1012,34 @@
           <button onclick="confirmIndividualPinReset()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-bu-blue text-white hover:bg-blue-700 min-h-[44px]">Apply &amp; Email PIN</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Student Settings / Self PIN Change Modal -->
+  <div id="modal-student-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-bold">Student Settings &amp; PIN</h3>
+        <button onclick="closeModal('modal-student-settings')" class="p-1.5 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleStudentSelfPinUpdate(event)" class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <p id="stu-settings-name" class="text-sm font-bold text-slate-900"></p>
+          <p id="stu-settings-meta" class="text-xs text-slate-500 font-mono"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
+          <input id="stu-settings-phone" type="tel" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl min-h-[44px]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">New 6-Digit PIN (Optional)</label>
+          <input id="stu-settings-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Leave blank to keep current PIN" class="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl min-h-[44px]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-student-settings')" class="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-600 min-h-[44px]">Cancel</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-bu-blue text-white min-h-[44px]">Save Changes</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1103,10 +1177,9 @@
         <select id="reassign-sup" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
         <select id="reassign-a1" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
         <select id="reassign-a2" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white min-h-[44px]"></select>
-        <label class="flex items-start gap-3 p-3 rounded-xl border border-amber-200 bg-amber-50/50 cursor-pointer">
-          <input id="reassign-ext-toggle" type="checkbox" class="mt-0.5 rounded border-slate-300" />
-          <span class="text-xs text-slate-700"><strong>Enable Optional External Examiner</strong> (30% Proposal / 50% Final / 20% External)</span>
-        </label>
+        <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50 text-xs text-amber-900">
+          <strong>External Examiner (Mandatory):</strong> Contributes <strong>20%</strong> (20 marks). Supervisor (60) + Internal Assessor (40) contribute <strong>80%</strong>.
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-reassign-group')" class="px-4 py-2.5 text-xs font-medium text-slate-600 min-h-[44px]">Cancel</button>
           <button type="submit" class="px-4 py-2.5 text-xs font-semibold bg-bu-blue text-white rounded-xl min-h-[44px]">Save Panel</button>
@@ -1116,197 +1189,367 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC                                                     -->
+  <!-- APPLICATION SCRIPT                                                    -->
   <!-- ===================================================================== -->
   <script>
-    const DEPT_LABELS = {
-      IFT: 'Information Technology',
-      CSC: 'Computer Science',
-      SENG: 'Software Engineering',
-      EEE: 'Electrical & Electronics Eng.',
-      ACC: 'Accounting',
-      BIO: 'Basic & Applied Sciences',
-      LAW: 'Law & Legal Studies'
-    };
-
+    // -----------------------------------------------------------------------
+    // 1. STATE & SEED DATA
+    // -----------------------------------------------------------------------
     const state = {
       selectedLoginRole: 'coordinator',
-      authenticatedRole: null,
+      authenticated: false,
+      activeActorId: null,
+      activeRole: null,
       selectedSchoolId: 'ALL',
       activeSessionId: 'SES-2025-2026',
-      activeActorId: null,
-      activeResetLecturerId: null,
-      activeResetStudentMatric: null,
       loggedInAssessorId: null,
-      pendingForceChangeId: null,
+      loggedInSupervisorId: null,
+      loggedInExternalId: null,
       loggedInStudentMatric: null,
-      pendingStudentForceChangeMatric: null,
+      studentGradeVisible: false,
       selectedLecturerIds: new Set(),
       revealedTimers: {},
       revealedStudentTimers: {},
-      parsedPasteCache: [],
-      auditChain: [],
-      emailOutbox: [],
+      activeResetLecturerId: null,
+      activeResetStudentMatric: null,
+      pendingPasteGroups: [],
+      loginLockout: {},
       sessions: [
-        { id: 'SES-2025-2026', name: '2025/2026 Session', startDate: '2025-09-01', endDate: '2026-07-31', status: 'Active' }
+        { id: 'SES-2025-2026', name: '2025/2026 Session', startDate: '2025-09-15', endDate: '2026-06-30', status: 'Active' },
+        { id: 'SES-2024-2025', name: '2024/2025 Session', startDate: '2024-09-16', endDate: '2025-06-27', status: 'Archived' }
       ],
       schools: [
-        { id: 'SOC', code: 'SOC', name: 'School of Computing', departments: ['IFT', 'CSC', 'SENG'] },
-        { id: 'SOE', code: 'SOE', name: 'School of Engineering', departments: ['EEE'] },
-        { id: 'SMS', code: 'SMS', name: 'School of Management Sciences', departments: ['ACC'] },
-        { id: 'SBAS', code: 'SBAS', name: 'School of Basic & Applied Sciences', departments: ['BIO'] }
+        { id: 'SAT', code: 'SAT', name: 'School of Computing & Engineering Sciences', departments: ['IFT', 'SENG', 'CSC'] },
+        { id: 'ENG', code: 'ENG', name: 'School of Engineering', departments: ['EEE', 'MEE'] },
+        { id: 'BBS', code: 'BBS', name: 'Babcock Business School', departments: ['ACC', 'BUS'] },
+        { id: 'EAH', code: 'EAH', name: 'Education & Humanities', departments: ['EDU'] }
       ],
       actors: [
-        { id: 'ACT-ADMIN', name: 'Prof. Adeyemi (Registry)', email: 'adeyemi.registry@babcock.edu.ng', staffId: 'BU/ADM/001', role: 'Super Admin', schoolId: 'ALL', salt: 'adm01', pinEscrow: '990011', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'ACT-SOC', name: 'Dr. Tunde Ogunleye', email: 't.ogunleye@babcock.edu.ng', staffId: 'BU/SOC/002', role: 'School Coordinator', schoolId: 'SOC', salt: 'crd01', pinEscrow: '112233', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'ACT-SOE', name: 'Engr. Mrs. B. Alabi', email: 'b.alabi@babcock.edu.ng', staffId: 'BU/SOE/003', role: 'School Coordinator', schoolId: 'SOE', salt: 'crd02', pinEscrow: '223344', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'ACT-SMS', name: 'Dr. R. Akintola', email: 'r.akintola@babcock.edu.ng', staffId: 'BU/SMS/004', role: 'School Coordinator', schoolId: 'SMS', salt: 'crd03', pinEscrow: '334455', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'ACT-SBAS', name: 'Dr. F. Olatunji', email: 'f.olatunji@babcock.edu.ng', staffId: 'BU/SBAS/005', role: 'School Coordinator', schoolId: 'SBAS', salt: 'crd04', pinEscrow: '445566', pinHash: '', failedAttempts: 0, lockedUntil: 0 }
+        { id: 'ACT-SA', name: 'Super Admin', email: 'superadmin@babcock.edu.ng', staffId: 'BU/SA/001', role: 'Super Admin', schoolId: 'ALL', salt: 'sa01', pinEscrow: '990011', pinHash: '', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'ACT-SAT', name: 'Dr. Chinelo Okafor', email: 'sat.coord@babcock.edu.ng', staffId: 'BU/SAT/001', role: 'School Coordinator', schoolId: 'SAT', salt: 'cd01', pinEscrow: '112233', pinHash: '', failedAttempts: 0, lockedUntil: 0 }
       ],
       lecturers: [
-        { id: 'LEC-01', schoolId: 'SOC', staffId: 'BU/SOC/101', name: 'Dr. O. Adebayo', email: 'o.adebayo@babcock.edu.ng', officeHours: 'Mon & Wed • 11:00 AM – 2:00 PM', department: 'IFT', salt: 'sa01', pinEscrow: '482910', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'LEC-02', schoolId: 'SOC', staffId: 'BU/SOC/102', name: 'Dr. C. Eze', email: 'c.eze@babcock.edu.ng', officeHours: 'Tue & Thu • 10:00 AM – 1:00 PM', department: 'CSC', salt: 'sa02', pinEscrow: '731045', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'LEC-03', schoolId: 'SOC', staffId: 'BU/SOC/103', name: 'Mr. K. Bello', email: 'k.bello@babcock.edu.ng', officeHours: 'Wed • 1:00 PM – 4:00 PM', department: 'SENG', salt: 'sa03', pinEscrow: '194827', pinHash: '', status: 'Reset Required', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'LEC-04', schoolId: 'SOE', staffId: 'BU/SOE/201', name: 'Engr. Dr. S. Okoro', email: 's.okoro@babcock.edu.ng', officeHours: 'Mon & Fri • 9:00 AM – 12:00 PM', department: 'EEE', salt: 'sa04', pinEscrow: '550192', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'LEC-05', schoolId: 'SOE', staffId: 'BU/SOE/202', name: 'Engr. T. Yusuf', email: 't.yusuf@babcock.edu.ng', officeHours: 'Tue • 2:00 PM – 4:00 PM', department: 'EEE', salt: 'sa05', pinEscrow: '662184', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-        { id: 'LEC-06', schoolId: 'SMS', staffId: 'BU/SMS/301', name: 'Dr. M. Johnson', email: 'm.johnson@babcock.edu.ng', officeHours: 'Thu • 11:00 AM – 3:00 PM', department: 'ACC', salt: 'sa06', pinEscrow: '884012', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 }
+        { id: 'LEC-01', schoolId: 'SAT', staffId: 'BU/IFT/104', name: 'Dr. Tunde Bakare', email: 't.bakare@babcock.edu.ng', officeHours: 'Mon/Wed 10am–1pm', department: 'IFT', salt: 'l01', pinEscrow: '482910', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'LEC-02', schoolId: 'SAT', staffId: 'BU/SENG/209', name: 'Dr. Grace Nwosu', email: 'g.nwosu@babcock.edu.ng', officeHours: 'Tue/Thu 12pm–3pm', department: 'SENG', salt: 'l02', pinEscrow: '551204', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'LEC-03', schoolId: 'SAT', staffId: 'BU/CSC/312', name: 'Mr. Femi Adesina', email: 'f.adesina@babcock.edu.ng', officeHours: 'Wed 2pm–4pm', department: 'CSC', salt: 'l03', pinEscrow: '774321', pinHash: '', status: 'Reset Required', failedAttempts: 0, lockedUntil: 0 },
+        { id: 'LEC-04', schoolId: 'ENG', staffId: 'BU/EEE/118', name: 'Engr. Musa Ibrahim', email: 'm.ibrahim@babcock.edu.ng', officeHours: 'Mon/Fri 9am–11am', department: 'EEE', salt: 'l04', pinEscrow: '660912', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 }
+      ],
+      externalExaminers: [
+        { id: 'EXT-01', schoolId: 'ALL', staffId: 'EXT/BU/001', name: 'Prof. Kolawole Balogun', email: 'k.balogun@external.edu.ng', institution: 'University of Ibadan', salt: 'ex01', pinEscrow: '334455', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 }
       ],
       groups: [
         {
-          id: 'SOC-G01',
+          id: 'GRP-IFT-01',
           sessionId: 'SES-2025-2026',
-          schoolId: 'SOC',
+          schoolId: 'SAT',
           department: 'IFT',
-          title: 'Campus Smart Energy & Load Balancing Telemetry Platform',
+          title: 'AI-Driven Campus Smart Energy Monitoring System',
           supervisorId: 'LEC-01',
           assessor1Id: 'LEC-02',
           assessor2Id: 'LEC-03',
           hasExternalExaminer: true,
-          externalExaminerScore: 84,
-          scores: {
-            Proposal: { 'LEC-01': { pres: 17, tech: 33, doc: 16, qa: 16, total: 82 }, 'LEC-02': { pres: 16, tech: 32, doc: 15, qa: 15, total: 78 } },
-            Final: { 'LEC-01': { pres: 18, tech: 35, doc: 17, qa: 16, total: 86 }, 'LEC-02': { pres: 17, tech: 33, doc: 16, qa: 16, total: 82 } }
-          },
+          externalExaminerScore: null,
+          externalRubric: null,
+          supervisorScore: null,
+          defenseApproved: true,
+          gradesReleased: true,
           members: [
-            { matric: '22/0104', name: 'Oluwadamilola Ajayi', dept: 'IFT', email: 'o.ajayi@student.babcock.edu.ng', phone: '+2348034451122', salt: 'st01', pinEscrow: '123456', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-            { matric: '22/0118', name: 'Ifeoma Nwachukwu', dept: 'IFT', email: 'i.nwachukwu@student.babcock.edu.ng', phone: '+2348056672233', salt: 'st02', pinEscrow: '123457', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-            { matric: '22/0129', name: 'Tobiloba Adesina', dept: 'IFT', email: 't.adesina@student.babcock.edu.ng', phone: '+2348098893344', salt: 'st03', pinEscrow: '123458', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 }
-          ]
+            { matric: '22/0419', name: 'Adekunle Bello', dept: 'IFT', email: 'a.bello@student.babcock.edu.ng', phone: '+2348031112233', pinEscrow: '123456', status: 'Active' },
+            { matric: '22/0420', name: 'Chiamaka Eze', dept: 'IFT', email: 'c.eze@student.babcock.edu.ng', phone: '+2348032223344', pinEscrow: '234567', status: 'Active' },
+            { matric: '22/0421', name: 'Ibrahim Yusuf', dept: 'IFT', email: 'i.yusuf@student.babcock.edu.ng', phone: '+2348033334455', pinEscrow: '345678', status: 'Active' }
+          ],
+          proposedTopics: [
+            { id: 'TOP-1', text: 'AI-Driven Campus Smart Energy Monitoring System', proposedBy: 'Adekunle Bello', date: '2025-10-12', status: 'Approved' }
+          ],
+          documents: [
+            { id: 'DOC-1', name: 'Chapter1_3_Proposal_Draft.pdf', size: '1.2 MB', uploadedBy: 'Adekunle Bello', date: '2025-11-04', dataUrl: '' }
+          ],
+          correspondence: [
+            { id: 'MSG-1', sender: 'Dr. Tunde Bakare', role: 'Supervisor', text: 'Good progress on Chapters 1–3. Please refine your methodology diagram before Proposal Defense.', time: '2025-11-05 14:20' }
+          ],
+          scores: {
+            Proposal: {
+              '22/0419': { 'LEC-01': { dressing: 4, spoken: 4, pres: 4, tech: 8, understanding: 8, qa: 4, total: 32 } }
+            },
+            Final: {}
+          }
         },
         {
-          id: 'SOC-G02',
+          id: 'GRP-SENG-01',
           sessionId: 'SES-2025-2026',
-          schoolId: 'SOC',
-          department: 'CSC',
-          title: 'Automated Transcript Verification & Anomaly Detection Engine',
+          schoolId: 'SAT',
+          department: 'SENG',
+          title: 'Automated Clinic Queue & Triage Web Platform',
           supervisorId: 'LEC-02',
           assessor1Id: 'LEC-01',
           assessor2Id: 'LEC-03',
-          hasExternalExaminer: false,
+          hasExternalExaminer: true,
           externalExaminerScore: null,
-          scores: { Proposal: { 'LEC-02': { pres: 16, tech: 30, doc: 15, qa: 15, total: 76 } }, Final: {} },
+          externalRubric: null,
+          supervisorScore: null,
+          defenseApproved: false,
+          gradesReleased: false,
           members: [
-            { matric: '22/0201', name: 'Sadiq Abdullahi', dept: 'CSC', email: 's.abdullahi@student.babcock.edu.ng', phone: '+2348123345566', salt: 'st04', pinEscrow: '234561', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-            { matric: '22/0214', name: 'Grace Olatunde', dept: 'CSC', email: 'g.olatunde@student.babcock.edu.ng', phone: '+2348024456677', salt: 'st05', pinEscrow: '234562', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-            { matric: '22/0227', name: 'Kelechi Obi', dept: 'CSC', email: 'k.obi@student.babcock.edu.ng', phone: '+2348185567788', salt: 'st06', pinEscrow: '234563', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 }
-          ]
-        },
-        {
-          id: 'SOE-G01',
-          sessionId: 'SES-2025-2026',
-          schoolId: 'SOE',
-          department: 'EEE',
-          title: 'Solar Microgrid Inverter with Automated Fault Isolation',
-          supervisorId: 'LEC-04',
-          assessor1Id: 'LEC-05',
-          assessor2Id: 'LEC-04',
-          hasExternalExaminer: false,
-          externalExaminerScore: null,
-          scores: { Proposal: { 'LEC-04': { pres: 17, tech: 34, doc: 16, qa: 15, total: 82 } }, Final: { 'LEC-04': { pres: 18, tech: 34, doc: 17, qa: 15, total: 84 } } },
-          members: [
-            { matric: '22/0305', name: 'Victor Emeka', dept: 'EEE', email: 'v.emeka@student.babcock.edu.ng', phone: '+2348067789900', salt: 'st07', pinEscrow: '345671', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 },
-            { matric: '22/0312', name: 'Femi Akinsola', dept: 'EEE', email: 'f.akinsola@student.babcock.edu.ng', phone: '+2348038890011', salt: 'st08', pinEscrow: '345672', pinHash: '', status: 'Active', failedAttempts: 0, lockedUntil: 0 }
-          ]
+            { matric: '22/0510', name: 'Damilola Ogunleye', dept: 'SENG', email: 'd.ogunleye@student.babcock.edu.ng', phone: '+2348054445566', pinEscrow: '456789', status: 'Active' },
+            { matric: '22/0511', name: 'Zainab Abdullahi', dept: 'SENG', email: 'z.abdullahi@student.babcock.edu.ng', phone: '+2348055556677', pinEscrow: '567890', status: 'Active' }
+          ],
+          proposedTopics: [
+            { id: 'TOP-2', text: 'Automated Clinic Queue & Triage Web Platform', proposedBy: 'Damilola Ogunleye', date: '2025-10-18', status: 'Pending' }
+          ],
+          documents: [],
+          correspondence: [],
+          scores: { Proposal: {}, Final: {} }
         }
       ],
       schedules: [
-        { id: 'SCH-1', sessionId: 'SES-2025-2026', groupId: 'SOC-G01', stage: 'Proposal', room: 'SAT Hall A (Computing Lab)', slot: 'Mon, Jan 12 • 09:00 AM', status: 'Completed' },
-        { id: 'SCH-2', sessionId: 'SES-2025-2026', groupId: 'SOC-G01', stage: 'Final', room: 'SAT Hall A (Computing Lab)', slot: 'Wed, Jan 14 • 02:00 PM', status: 'Completed' },
-        { id: 'SCH-3', sessionId: 'SES-2025-2026', groupId: 'SOC-G02', stage: 'Proposal', room: 'SAT Hall A (Computing Lab)', slot: 'Tue, Jan 13 • 10:00 AM', status: 'Completed' },
-        { id: 'SCH-4', sessionId: 'SES-2025-2026', groupId: 'SOC-G02', stage: 'Final', room: 'EAH Main Lecture Theatre', slot: 'Fri, Jan 16 • 09:00 AM', status: 'Upcoming' },
-        { id: 'SCH-5', sessionId: 'SES-2025-2026', groupId: 'SOE-G01', stage: 'Proposal', room: 'Engineering Auditorium 1', slot: 'Mon, Jan 12 • 11:00 AM', status: 'Completed' }
-      ]
+        { id: 'SCH-01', sessionId: 'SES-2025-2026', groupId: 'GRP-IFT-01', stage: 'Proposal', room: 'SAT Hall A (Computing Lab)', slot: 'Mon, Jan 12 • 09:00 AM', status: 'Upcoming' }
+      ],
+      emailOutbox: [],
+      auditChain: []
     };
 
     // -----------------------------------------------------------------------
-    // 1. SANITIZATION & HASHING HELPERS
+    // 2. CORE UTILITIES & GRADING (80% SUP+ASSESSOR, 20% MANDATORY EXTERNAL)
     // -----------------------------------------------------------------------
-    function sanitizeText(val, maxLen = 120) {
-      return String(val || '').replace(/[<>]/g, '').replace(/^[=+\-@\t\r]+/, '').trim().slice(0, maxLen);
-    }
-    function sanitizeMatric(val) {
-      return String(val || '').toUpperCase().replace(/[^A-Z0-9/\-]/g, '').slice(0, 20);
-    }
-    function sanitizePhone(val) {
-      return String(val || '').replace(/[^0-9+\-\s]/g, '').trim().slice(0, 20);
-    }
-    function normalizeDeptCode(val) {
-      return String(val || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8);
-    }
-    function toWhatsAppNumber(phone) {
-      let digits = String(phone || '').replace(/\D/g, '');
-      if (digits.startsWith('0') && digits.length === 11) digits = '234' + digits.slice(1);
-      return digits;
-    }
     function generateSixDigitPin() {
-      const arr = new Uint32Array(1);
-      if (window.crypto && crypto.getRandomValues) {
-        crypto.getRandomValues(arr);
-        return String(100000 + (arr[0] % 900000));
-      }
       return String(Math.floor(100000 + Math.random() * 900000));
     }
-    async function sha256Hex(str) {
+
+    function clampRubricInput(inputEl, maxVal) {
+      if (inputEl.value === '') return;
+      let val = Number(inputEl.value);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > maxVal) {
+        val = maxVal;
+        showToast('Maximum Exceeded', `Maximum allowable score for this section is ${maxVal}.`, 'warning');
+      }
+      inputEl.value = val;
+    }
+
+    function avgStageScore(group, stage, matric = null) {
+      const stageMap = (group.scores && group.scores[stage]) || {};
+      const totals = [];
+      if (matric) {
+        const mMap = stageMap[matric] || {};
+        Object.values(mMap).forEach(s => { if (typeof s.total === 'number') totals.push(s.total); });
+      } else {
+        Object.values(stageMap).forEach(mMap => {
+          Object.values(mMap).forEach(s => { if (typeof s.total === 'number') totals.push(s.total); });
+        });
+      }
+      if (!totals.length) return null;
+      return Math.round(totals.reduce((a, b) => a + b, 0) / totals.length);
+    }
+
+    function computeOverallGroupGrade(group, matric = null) {
+      const prop = avgStageScore(group, 'Proposal', matric);
+      const fin = avgStageScore(group, 'Final', matric);
+      const assessorParts = [prop, fin].filter(v => v !== null);
+      const assessor40 = assessorParts.length ? Math.round(assessorParts.reduce((a, b) => a + b, 0) / assessorParts.length) : null;
+      const sup60 = group.supervisorScore && typeof group.supervisorScore.total === 'number' ? group.supervisorScore.total : null;
+      const ext20 = group.externalRubric && typeof group.externalRubric.total === 'number'
+        ? group.externalRubric.total
+        : (typeof group.externalExaminerScore === 'number' ? group.externalExaminerScore : null);
+
+      const hasAnyScore = sup60 !== null || assessor40 !== null || ext20 !== null;
+      const combined80 = ((sup60 || 0) + (assessor40 || 0)) * 0.80;
+      const earned = hasAnyScore ? Math.min(100, Math.round(combined80 + (ext20 || 0))) : 0;
+      const letter = earned >= 80 ? 'A' : earned >= 70 ? 'B' : earned >= 60 ? 'C' : earned >= 50 ? 'D' : earned >= 45 ? 'E' : hasAnyScore ? 'F' : '—';
+      const standing = earned >= 70 ? 'Distinction / Upper' : earned >= 50 ? 'Good Standing' : hasAnyScore ? 'Needs Review' : 'Pending';
+      return {
+        proposalScore: prop,
+        finalScore: fin,
+        assessor40,
+        supervisorScore: sup60,
+        hasExt: true,
+        externalScore: ext20,
+        earned,
+        letter,
+        standing,
+        isFinalized: sup60 !== null && assessor40 !== null && ext20 !== null
+      };
+    }
+
+    function updateExternalRubricTotal(inputEl, maxVal) {
+      clampRubricInput(inputEl, maxVal);
+      const form = inputEl.closest('form');
+      if (!form) return;
+      const sum = ['abstract', 'lit', 'meth', 'impl', 'result']
+        .reduce((acc, k) => acc + (Number(form[k]?.value) || 0), 0);
+      const out = form.querySelector('.ext-total-val');
+      if (out) out.textContent = Math.min(20, sum);
+    }
+
+    async function submitExternalGrade(e, groupId) {
+      e.preventDefault();
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g) return;
+      const f = e.target;
+      const abstract = Math.min(4, Math.max(0, Number(f.abstract.value) || 0));
+      const lit = Math.min(4, Math.max(0, Number(f.lit.value) || 0));
+      const meth = Math.min(4, Math.max(0, Number(f.meth.value) || 0));
+      const impl = Math.min(4, Math.max(0, Number(f.impl.value) || 0));
+      const result = Math.min(4, Math.max(0, Number(f.result.value) || 0));
+      const total = abstract + lit + meth + impl + result;
+      g.hasExternalExaminer = true;
+      g.externalRubric = { abstract, lit, meth, impl, result, total };
+      g.externalExaminerScore = total;
+      await appendAuditLog({ action: 'EXTERNAL_SCORE_SAVED', target: g.id, beforeVal: 'Updated', afterVal: `${total}/20` });
+      showToast('External Score Saved', `${g.id} External Examiner Score: ${total}/20.`);
+      if (state.activeRole === 'external') renderExternalGroups();
+    }
+
+    function updateSupervisorRubricTotal(inputEl, maxVal) {
+      clampRubricInput(inputEl, maxVal);
+      const form = inputEl.closest('form');
+      if (!form) return;
+      const sum = ['intro', 'lit', 'meth', 'impl', 'conc']
+        .reduce((acc, k) => acc + (Number(form[k]?.value) || 0), 0);
+      const out = form.querySelector('.sup-total-val');
+      if (out) out.textContent = Math.min(60, sum);
+    }
+
+    async function submitSupervisorProjectScore(e, groupId) {
+      e.preventDefault();
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g) return;
+      const f = e.target;
+      const intro = Math.min(10, Math.max(0, Number(f.intro.value) || 0));
+      const lit = Math.min(10, Math.max(0, Number(f.lit.value) || 0));
+      const meth = Math.min(20, Math.max(0, Number(f.meth.value) || 0));
+      const impl = Math.min(10, Math.max(0, Number(f.impl.value) || 0));
+      const conc = Math.min(10, Math.max(0, Number(f.conc.value) || 0));
+      const total = intro + lit + meth + impl + conc;
+      g.supervisorScore = { intro, lit, meth, impl, conc, total };
+      await appendAuditLog({ action: 'SUPERVISOR_SCORE_SAVED', target: g.id, beforeVal: 'Updated', afterVal: `${total}/60` });
+      showToast('Supervisor Score Saved', `${g.id} Project Score: ${total}/60.`);
+    }
+
+    function sanitizeText(str, maxLen = 160) {
+      return String(str || '').replace(/[<>]/g, '').replace(/^[=+\-@]/, '').trim().slice(0, maxLen);
+    }
+
+    function sanitizeMatric(str) {
+      return String(str || '').toUpperCase().replace(/[^A-Z0-9\/\-]/g, '').trim();
+    }
+
+    function sanitizePhone(str) {
+      return String(str || '').replace(/[^\d+\s\-]/g, '').trim();
+    }
+
+    function normalizeDeptCode(str) {
+      return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'GEN';
+    }
+
+    function toWhatsAppNumber(phone) {
+      return String(phone || '').replace(/[^\d]/g, '').replace(/^0/, '234');
+    }
+
+    function getDeptLabel(code) {
+      const map = { IFT: 'Information Technology', SENG: 'Software Engineering', CSC: 'Computer Science', EEE: 'Electrical & Electronics Eng.', MEE: 'Mechanical Engineering', ACC: 'Accounting', BUS: 'Business Administration', EDU: 'Education' };
+      return map[code] || code;
+    }
+
+    async function hashPinWithSalt(pin, salt) {
+      const data = `${salt}:${pin}:BUSPP`;
       if (window.crypto && crypto.subtle) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
       }
-      let h = 0;
-      for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-      return Math.abs(h).toString(16).padStart(64, '0');
+      let h = 2166136261;
+      for (let i = 0; i < data.length; i++) { h ^= data.charCodeAt(i); h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24); }
+      return (h >>> 0).toString(16).padStart(8, '0');
     }
-    async function hashPinWithSalt(pin, salt) {
-      return sha256Hex(`BUSPP::${salt}::${pin}`);
+
+    function getExternalExaminer(id) { return state.externalExaminers.find(e => e.id === id); }
+
+    function getActiveActor() {
+      if (state.activeActorId) {
+        return state.actors.find(a => a.id === state.activeActorId) || state.actors[0];
+      }
+      if (state.loggedInExternalId) {
+        const ex = getExternalExaminer(state.loggedInExternalId);
+        return { name: ex ? ex.name : 'External Examiner', staffId: ex ? ex.staffId : 'EXT', role: 'External Examiner', schoolId: 'ALL' };
+      }
+      if (state.loggedInSupervisorId) {
+        const l = getLecturer(state.loggedInSupervisorId);
+        return { name: l ? l.name : 'Supervisor', staffId: l ? l.staffId : 'SUP', role: 'Supervisor', schoolId: l ? l.schoolId : 'SAT' };
+      }
+      if (state.loggedInAssessorId) {
+        const l = getLecturer(state.loggedInAssessorId);
+        return { name: l ? l.name : 'Internal Assessor', staffId: l ? l.staffId : 'LEC', role: 'Internal Assessor', schoolId: l ? l.schoolId : 'SAT' };
+      }
+      if (state.loggedInStudentMatric) {
+        return { name: state.loggedInStudentMatric, staffId: state.loggedInStudentMatric, role: 'Student', schoolId: 'ALL' };
+      }
+      return { name: 'System', staffId: 'BUSPP', role: 'System', schoolId: 'ALL' };
+    }
+
+    async function appendAuditLog({ action, target, beforeVal, afterVal }) {
+      const actor = getActiveActor();
+      const prevHash = state.auditChain.length ? state.auditChain[0].hash : '0000000000000000';
+      const timestamp = new Date().toISOString();
+      const hash = await hashPinWithSalt(`${prevHash}|${timestamp}|${actor.staffId}|${action}|${target}|${afterVal}`, 'AUDIT');
+      state.auditChain.unshift({ timestamp, actorName: actor.name, actorStaffId: actor.staffId, actorRole: actor.role, action, target, beforeVal, afterVal, prevHash, hash });
+      const badge = document.getElementById('badge-audit-count');
+      if (badge) badge.textContent = state.auditChain.length;
+      const kpiAudit = document.getElementById('kpi-audit-count');
+      if (kpiAudit) kpiAudit.textContent = `${state.auditChain.length} logs`;
+    }
+
+    async function verifyAuditChainIntegrity(showFeedback = false) {
+      let intact = true;
+      for (let i = 0; i < state.auditChain.length; i++) {
+        const e = state.auditChain[i];
+        const expected = await hashPinWithSalt(`${e.prevHash}|${e.timestamp}|${e.actorStaffId}|${e.action}|${e.target}|${e.afterVal}`, 'AUDIT');
+        if (e.hash !== expected) { intact = false; break; }
+      }
+      const pill = document.getElementById('audit-integrity-pill');
+      if (pill) {
+        pill.textContent = intact ? '✓ Chain Intact' : '⚠ Tampering Detected';
+        pill.className = intact
+          ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+      }
+      if (showFeedback) showToast(intact ? 'Audit Chain Verified' : 'Integrity Warning', intact ? 'All audit entries match their cryptographic hashes.' : 'Hash mismatch detected.', intact ? 'success' : 'warning');
+    }
+
+    function getSession(id) { return state.sessions.find(s => s.id === id) || state.sessions[0]; }
+    function getSchool(id) { return state.schools.find(s => s.id === id) || state.schools[0]; }
+    function getLecturer(id) { return state.lecturers.find(l => l.id === id); }
+    function getFilteredLecturers() {
+      return state.selectedSchoolId === 'ALL' ? state.lecturers : state.lecturers.filter(l => l.schoolId === state.selectedSchoolId);
+    }
+    function getFilteredGroups() {
+      return state.groups.filter(g => (g.sessionId || 'SES-2025-2026') === state.activeSessionId && (state.selectedSchoolId === 'ALL' || g.schoolId === state.selectedSchoolId));
+    }
+
+    function checkSchoolWritePermission(schoolId, actionLabel) {
+      const actor = getActiveActor();
+      if (actor.role === 'Super Admin' || actor.schoolId === 'ALL' || actor.schoolId === schoolId) return true;
+      showToast('Permission Denied', `You cannot perform "${actionLabel}" outside your assigned school (${actor.schoolId}).`, 'warning');
+      return false;
     }
 
     // -----------------------------------------------------------------------
-    // 2. EMAIL OUTBOX HELPERS (SIMULATED + ONE-CLICK MAILTO)
+    // 3. EMAIL OUTBOX HELPERS
     // -----------------------------------------------------------------------
-    function buildPinMailtoUrl(to, recipientName, role, pin, reason) {
-      const subject = encodeURIComponent(`Your BUSPP Access PIN (${role})`);
-      const body = encodeURIComponent(
-        `Hello ${recipientName},\n\n` +
-        `Reason: ${reason}\n` +
-        `Portal Role: ${role}\n` +
-        `Your 6-Digit Access PIN: ${pin}\n\n` +
-        `Please sign in at the Babcock University Senior Project Portal (BUSPP) by selecting "${role}" and entering your PIN.\n\n` +
-        `— BUSPP Administration`
-      );
-      return `mailto:${encodeURIComponent(to || '')}?subject=${subject}&body=${body}`;
+    function buildPinMailtoUrl(to, name, role, pin, subject) {
+      const body = `Hello ${name},\n\nYour Babcock University Senior Project Portal (BUSPP) ${role} access PIN is:\n\n${pin}\n\nPlease sign in and rotate your PIN if prompted.\n\nRegards,\nBUSPP Administration`;
+      return `mailto:${encodeURIComponent(to || '')}?subject=${encodeURIComponent(subject || 'BUSPP Login PIN')}&body=${encodeURIComponent(body)}`;
     }
 
     function queuePinEmail({ to, recipientName, role, staffIdOrMatric, pin, reason, schoolId }) {
-      const cleanTo = sanitizeText(to, 120) || 'no-email@babcock.edu.ng';
       state.emailOutbox.unshift({
-        id: 'EML-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        id: 'EML-' + Date.now() + '-' + Math.floor(Math.random() * 100),
         timestamp: new Date().toISOString(),
-        to: cleanTo,
-        recipientName: sanitizeText(recipientName, 80),
+        to: to || 'no-email@babcock.edu.ng',
+        recipientName,
         role,
         staffIdOrMatric,
         pin,
         reason,
-        schoolId: schoolId || 'ALL',
+        schoolId,
         status: 'Queued (Demo)'
       });
       const badge = document.getElementById('badge-outbox-count');
@@ -1315,25 +1558,23 @@
 
     function renderEmailOutbox() {
       const tbody = document.getElementById('outbox-table-body');
+      if (!tbody) return;
       const badge = document.getElementById('badge-outbox-count');
       if (badge) badge.textContent = state.emailOutbox.length;
-      if (!tbody) return;
       if (!state.emailOutbox.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No emails queued yet. Create a user or reset a PIN to see automated emails appear here.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">No emails queued yet. Create a user or reset a PIN to see automated emails here.</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.emailOutbox.map(e => {
-        const href = buildPinMailtoUrl(e.to, e.recipientName, e.role, e.pin, e.reason);
+      tbody.innerHTML = state.emailOutbox.map(m => {
+        const mailto = buildPinMailtoUrl(m.to, m.recipientName, m.role, m.pin, `BUSPP ${m.role} Access PIN`);
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${e.timestamp.replace('T', ' ').slice(0, 19)}</td>
-            <td class="py-3 px-4"><div class="font-semibold text-slate-900">${e.recipientName}</div><div class="font-mono text-[11px] text-slate-500">${e.to}</div></td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-bu-blue font-semibold text-[11px]">${e.role}</span><div class="font-mono text-[10px] text-slate-500 mt-0.5">${e.staffIdOrMatric}</div></td>
-            <td class="py-3 px-4"><div class="text-slate-700">${e.reason}</div><div class="font-mono font-bold text-navy-900 mt-0.5">PIN: ${e.pin}</div></td>
-            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${e.status}</span></td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <a href="${href}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-bu-blue text-white hover:bg-blue-700">Open in Mail</a>
-            </td>
+            <td class="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${m.timestamp.replace('T', ' ').slice(0, 19)}</td>
+            <td class="py-3 px-4"><div class="font-semibold text-slate-900">${m.recipientName}</div><div class="text-[11px] text-slate-500">${m.to}</div></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-blue-50 text-bu-blue font-semibold">${m.role}</span><div class="text-[10px] font-mono text-slate-500 mt-0.5">${m.staffIdOrMatric}</div></td>
+            <td class="py-3 px-4"><div>${m.reason}</div><div class="font-mono font-bold text-slate-800 mt-0.5">PIN: ${m.pin}</div></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${m.status}</span></td>
+            <td class="py-3 px-4 text-right"><a href="${mailto}" class="px-2.5 py-1.5 rounded-lg bg-bu-blue text-white font-semibold hover:bg-blue-700 whitespace-nowrap">Open in Mail</a></td>
           </tr>
         `;
       }).join('');
@@ -1342,696 +1583,565 @@
     function clearOutbox() {
       state.emailOutbox = [];
       renderEmailOutbox();
-      showToast('Outbox Cleared', 'All queued demo emails have been cleared.');
+      showToast('Outbox Cleared', 'All simulated email entries were removed.');
     }
 
     // -----------------------------------------------------------------------
-    // 3. AUDIT LOG
-    // -----------------------------------------------------------------------
-    function getActiveActor() {
-      return state.actors.find(a => a.id === state.activeActorId) || { name: 'System', staffId: 'SYS/000', role: 'System', schoolId: 'ALL' };
-    }
-    async function appendAuditLog({ action, target, beforeVal, afterVal }) {
-      const actor = getActiveActor();
-      const prevHash = state.auditChain.length ? state.auditChain[0].hash : '0'.repeat(64);
-      const timestamp = new Date().toISOString();
-      const payload = `${prevHash}|${timestamp}|${actor.staffId}|${action}|${target}|${beforeVal}|${afterVal}`;
-      const hash = await sha256Hex(payload);
-      state.auditChain.unshift({
-        timestamp,
-        actorName: actor.name,
-        actorStaffId: actor.staffId,
-        actorRole: actor.role,
-        action,
-        target: sanitizeText(target, 80),
-        beforeVal: sanitizeText(beforeVal, 80),
-        afterVal: sanitizeText(afterVal, 100),
-        prevHash,
-        hash
-      });
-      const countBadge = document.getElementById('badge-audit-count');
-      const kpiAudit = document.getElementById('kpi-audit-count');
-      if (countBadge) countBadge.textContent = state.auditChain.length;
-      if (kpiAudit) kpiAudit.textContent = `${state.auditChain.length} logs`;
-    }
-    async function verifyAuditChainIntegrity(showFeedback = false) {
-      let ok = true;
-      for (let i = state.auditChain.length - 1; i >= 0; i--) {
-        const entry = state.auditChain[i];
-        const expectedPrev = i === state.auditChain.length - 1 ? '0'.repeat(64) : state.auditChain[i + 1].hash;
-        const payload = `${expectedPrev}|${entry.timestamp}|${entry.actorStaffId}|${entry.action}|${entry.target}|${entry.beforeVal}|${entry.afterVal}`;
-        if (entry.prevHash !== expectedPrev || entry.hash !== await sha256Hex(payload)) { ok = false; break; }
-      }
-      const pill = document.getElementById('audit-integrity-pill');
-      if (pill) {
-        pill.textContent = ok ? '✓ Chain Intact' : '⚠ Integrity Error';
-        pill.className = ok
-          ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-      }
-      if (showFeedback) {
-        showToast(ok ? 'Audit Verified' : 'Integrity Warning', ok ? `All ${state.auditChain.length} entries intact.` : 'Tampering detected!', ok ? 'success' : 'warning');
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // 4. UNIFIED BUSPP LOGIN & STRICT AUTH GATING
+    // 4. AUTHENTICATION, ROLE CARDS & 4-ATTEMPT LOCKOUT
     // -----------------------------------------------------------------------
     function selectLoginRole(role) {
       state.selectedLoginRole = role;
-      ['superadmin', 'coordinator', 'assessor', 'student'].forEach(r => {
-        const btn = document.getElementById(`role-card-${r}`);
-        const check = btn.querySelector('.role-check');
-        const icon = btn.querySelector('svg');
-        if (r === role) {
-          btn.className = 'role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border-2 border-bu-blue bg-blue-50/40 text-left transition min-h-[64px]';
-          check.classList.remove('hidden'); check.classList.add('flex');
-          icon.classList.remove('text-slate-500'); icon.classList.add('text-bu-blue');
-        } else {
-          btn.className = 'role-card relative flex items-start gap-2.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-300 text-left transition min-h-[64px]';
-          check.classList.add('hidden'); check.classList.remove('flex');
-          icon.classList.add('text-slate-500'); icon.classList.remove('text-bu-blue');
-        }
+      document.querySelectorAll('.role-card').forEach(btn => {
+        btn.className = btn.className.replace(/border-2 border-bu-blue bg-blue-50\/40/g, 'border border-slate-200 bg-white hover:border-blue-300');
+        const chk = btn.querySelector('.role-check');
+        if (chk) { chk.classList.add('hidden'); chk.classList.remove('flex'); }
       });
-      document.getElementById('unified-login-error').classList.add('hidden');
+      const activeBtn = document.getElementById(`role-card-${role}`);
+      if (activeBtn) {
+        activeBtn.className = activeBtn.className.replace(/border border-slate-200 bg-white hover:border-blue-300/g, 'border-2 border-bu-blue bg-blue-50/40');
+        const chk = activeBtn.querySelector('.role-check');
+        if (chk) { chk.classList.remove('hidden'); chk.classList.add('flex'); }
+      }
+      const err = document.getElementById('unified-login-error');
+      if (err) err.classList.add('hidden');
     }
 
     function quickFillRole(role, pin) {
       selectLoginRole(role);
-      document.getElementById('unified-pin-input').value = pin;
+      const input = document.getElementById('unified-pin-input');
+      if (input) input.value = pin;
+    }
+
+    function showAllViewsHidden() {
+      ['view-login', 'view-coordinator', 'view-assessor', 'view-external', 'view-supervisor', 'view-student'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function showLoginError(msg) {
+      const err = document.getElementById('unified-login-error');
+      if (err) { err.textContent = msg; err.classList.remove('hidden'); }
+    }
+
+    async function registerFailedAttempt(role) {
+      if (!state.loginLockout[role]) state.loginLockout[role] = { attempts: 0, lockedUntil: 0 };
+      const rec = state.loginLockout[role];
+      rec.attempts += 1;
+      if (rec.attempts >= 4) {
+        rec.lockedUntil = Date.now() + 15 * 60 * 1000;
+        await appendAuditLog({ action: 'ACCOUNT_LOCKED_4_ATTEMPTS', target: role.toUpperCase(), beforeVal: '3 failed', afterVal: 'Locked 15 mins' });
+        showLoginError(`Account locked for 15 minutes after 4 failed PIN attempts (${role}).`);
+      } else {
+        showLoginError(`Invalid 6-digit PIN for ${role}. Attempt ${rec.attempts} of 4 before lockout.`);
+      }
     }
 
     async function handleUnifiedLogin(e) {
       e.preventDefault();
       const role = state.selectedLoginRole;
-      const pin = document.getElementById('unified-pin-input').value.trim();
+      const pin = (document.getElementById('unified-pin-input').value || '').trim();
       const err = document.getElementById('unified-login-error');
+      if (err) err.classList.add('hidden');
 
-      if (!/^\d{6}$/.test(pin)) {
-        err.classList.remove('hidden');
-        err.textContent = 'Please enter a valid 6-digit PIN.';
+      const lockRec = state.loginLockout[role];
+      if (lockRec && lockRec.lockedUntil > Date.now()) {
+        const mins = Math.ceil((lockRec.lockedUntil - Date.now()) / 60000);
+        showLoginError(`This role is temporarily locked after 4 failed attempts. Try again in ${mins} minute(s).`);
         return;
       }
 
-      let match = null;
+      if (!/^\d{6}$/.test(pin)) {
+        showLoginError('Please enter a valid 6-digit numeric PIN.');
+        return;
+      }
+
+      let matched = null;
       if (role === 'superadmin') {
         for (const a of state.actors.filter(x => x.role === 'Super Admin')) {
-          if (await hashPinWithSalt(pin, a.salt) === a.pinHash) { match = a; break; }
+          if (await hashPinWithSalt(pin, a.salt) === a.pinHash) { matched = a; break; }
         }
       } else if (role === 'coordinator') {
-        for (const a of state.actors.filter(x => x.role === 'School Coordinator')) {
-          if (await hashPinWithSalt(pin, a.salt) === a.pinHash) { match = a; break; }
+        for (const a of state.actors.filter(x => x.role === 'School Coordinator' || x.role === 'Super Admin')) {
+          if (await hashPinWithSalt(pin, a.salt) === a.pinHash) { matched = a; break; }
         }
-      } else if (role === 'assessor') {
+      } else if (role === 'supervisor' || role === 'assessor') {
         for (const l of state.lecturers) {
-          if (await hashPinWithSalt(pin, l.salt) === l.pinHash) { match = l; break; }
+          if (await hashPinWithSalt(pin, l.salt) === l.pinHash) { matched = l; break; }
+        }
+      } else if (role === 'external') {
+        for (const ex of state.externalExaminers) {
+          if (await hashPinWithSalt(pin, ex.salt) === ex.pinHash) { matched = ex; break; }
         }
       } else if (role === 'student') {
         for (const g of state.groups) {
           for (const m of g.members) {
-            if (await hashPinWithSalt(pin, m.salt) === m.pinHash) { match = { student: m, group: g }; break; }
+            if (await hashPinWithSalt(pin, m.salt) === m.pinHash) { matched = { student: m, group: g }; break; }
           }
-          if (match) break;
+          if (matched) break;
         }
       }
 
-      if (!match) {
-        err.classList.remove('hidden');
-        err.textContent = 'Invalid 6-digit PIN for the selected role.';
+      if (!matched) {
+        await registerFailedAttempt(role);
         return;
       }
 
-      err.classList.add('hidden');
+      // Reset failed attempt counter on success
+      state.loginLockout[role] = { attempts: 0, lockedUntil: 0 };
+      state.authenticated = true;
+      state.activeRole = role;
+      state.activeActorId = null;
+      state.loggedInAssessorId = null;
+      state.loggedInSupervisorId = null;
+      state.loggedInExternalId = null;
+      state.loggedInStudentMatric = null;
+      state.studentGradeVisible = false;
+
+      document.getElementById('header-actor-pill').classList.remove('hidden');
+      document.getElementById('header-actor-pill').classList.add('flex');
       document.getElementById('unified-pin-input').value = '';
-      state.authenticatedRole = role;
+      showAllViewsHidden();
 
       if (role === 'superadmin' || role === 'coordinator') {
-        state.activeActorId = match.id;
+        state.activeActorId = matched.id;
         state.selectedSchoolId = 'ALL';
-        await appendAuditLog({ action: 'LOGIN', target: match.staffId, beforeVal: 'Signed Out', afterVal: match.role });
-        enterAuthenticatedView('coordinator', match.role, match.name);
+        document.getElementById('header-actor-role').textContent = matched.role;
+        const headerActorName = document.getElementById('header-actor-name');
+        headerActorName.textContent = matched.role === 'Super Admin' ? '' : matched.name;
+        headerActorName.classList.toggle('hidden', matched.role === 'Super Admin');
+        document.getElementById('school-scope-bar').classList.remove('hidden');
+        document.getElementById('mobile-menu-btn').classList.remove('hidden');
+        document.getElementById('mobile-menu-btn').classList.add('flex');
+        document.getElementById('banner-btn-new-session').classList.toggle('hidden', matched.role !== 'Super Admin');
+        document.getElementById('btn-add-coordinator').classList.toggle('hidden', matched.role !== 'Super Admin');
+        document.getElementById('rbac-scope-badge').textContent = matched.role === 'Super Admin' ? 'Super Admin • All Schools' : `${matched.schoolId} Coordinator • View All`;
+        document.getElementById('view-coordinator').classList.remove('hidden');
         populateSchoolDropdowns();
+        populateSessionDropdown();
         refreshAllViews();
+      } else if (role === 'supervisor') {
+        state.loggedInSupervisorId = matched.id;
+        document.getElementById('header-actor-role').textContent = 'Supervisor';
+        document.getElementById('header-actor-name').textContent = matched.name;
+        document.getElementById('school-scope-bar').classList.add('hidden');
+        document.getElementById('supervisor-welcome-name').textContent = matched.name;
+        document.getElementById('supervisor-welcome-spec').textContent = `${matched.staffId} • ${matched.schoolId} • ${matched.department}`;
+        document.getElementById('view-supervisor').classList.remove('hidden');
+        renderSupervisorGroups();
       } else if (role === 'assessor') {
-        state.loggedInAssessorId = match.id;
-        enterAuthenticatedView('assessor', 'Assessor', match.name);
-        if (match.status === 'Reset Required') {
-          state.pendingForceChangeId = match.id;
-          document.getElementById('force-change-name').textContent = match.name;
-          document.getElementById('assessor-workspace').classList.add('hidden');
+        state.loggedInAssessorId = matched.id;
+        document.getElementById('header-actor-role').textContent = 'Internal Assessor';
+        document.getElementById('header-actor-name').textContent = matched.name;
+        document.getElementById('school-scope-bar').classList.add('hidden');
+        document.getElementById('view-assessor').classList.remove('hidden');
+        if (matched.status === 'Reset Required') {
+          document.getElementById('force-change-name').textContent = matched.name;
           document.getElementById('assessor-force-change-screen').classList.remove('hidden');
+          document.getElementById('assessor-workspace').classList.add('hidden');
         } else {
           document.getElementById('assessor-force-change-screen').classList.add('hidden');
           document.getElementById('assessor-workspace').classList.remove('hidden');
-          document.getElementById('assessor-welcome-name').textContent = match.name;
-          document.getElementById('assessor-welcome-spec').textContent = `${match.staffId} • ${match.department}`;
+          document.getElementById('assessor-welcome-name').textContent = matched.name;
+          document.getElementById('assessor-welcome-spec').textContent = `${matched.staffId} • ${matched.schoolId} • ${matched.department}`;
           renderAssessorGroups();
         }
+      } else if (role === 'external') {
+        state.loggedInExternalId = matched.id;
+        document.getElementById('header-actor-role').textContent = 'External Examiner';
+        document.getElementById('header-actor-name').textContent = matched.name;
+        document.getElementById('school-scope-bar').classList.add('hidden');
+        document.getElementById('external-welcome-name').textContent = matched.name;
+        document.getElementById('external-welcome-spec').textContent = `${matched.staffId} • ${matched.institution}`;
+        document.getElementById('view-external').classList.remove('hidden');
+        renderExternalGroups();
       } else if (role === 'student') {
-        const stu = match.student;
-        enterAuthenticatedView('student', 'Student', stu.name);
-        if (stu.status === 'Reset Required') {
-          state.pendingStudentForceChangeMatric = stu.matric;
-          document.getElementById('stu-force-change-name').textContent = stu.name;
-          document.getElementById('student-workspace').classList.add('hidden');
+        state.loggedInStudentMatric = matched.student.matric;
+        document.getElementById('header-actor-role').textContent = 'Student';
+        document.getElementById('header-actor-name').textContent = matched.student.name;
+        document.getElementById('school-scope-bar').classList.add('hidden');
+        document.getElementById('view-student').classList.remove('hidden');
+        if (matched.student.status === 'Reset Required') {
+          document.getElementById('stu-force-change-name').textContent = matched.student.name;
           document.getElementById('student-force-change-screen').classList.remove('hidden');
+          document.getElementById('student-workspace').classList.add('hidden');
         } else {
-          state.loggedInStudentMatric = stu.matric;
           document.getElementById('student-force-change-screen').classList.add('hidden');
           document.getElementById('student-workspace').classList.remove('hidden');
-          renderStudentPortal(stu.matric);
+          renderStudentPortal(matched.student.matric);
         }
       }
-      showToast('Signed In', `Welcome to BUSPP.`);
-    }
-
-    function enterAuthenticatedView(viewName, roleLabel, actorName) {
-      ['login', 'coordinator', 'assessor', 'student'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
-      });
-      document.getElementById('header-actor-pill').classList.remove('hidden');
-      document.getElementById('header-actor-pill').classList.add('flex');
-      document.getElementById('header-actor-role').textContent = roleLabel;
-      document.getElementById('header-actor-name').textContent = actorName;
-
-      const isGovernance = viewName === 'coordinator';
-      document.getElementById('school-scope-bar').classList.toggle('hidden', !isGovernance);
-      const mobBtn = document.getElementById('mobile-menu-btn');
-      if (isGovernance) {
-        mobBtn.classList.remove('hidden');
-        mobBtn.classList.add('flex');
-      } else {
-        mobBtn.classList.add('hidden');
-        mobBtn.classList.remove('flex');
-      }
+      await appendAuditLog({ action: 'USER_LOGIN', target: role.toUpperCase(), beforeVal: 'Signed Out', afterVal: 'Authenticated' });
     }
 
     function globalSignOut() {
-      state.authenticatedRole = null;
+      state.authenticated = false;
       state.activeActorId = null;
+      state.activeRole = null;
       state.loggedInAssessorId = null;
+      state.loggedInSupervisorId = null;
+      state.loggedInExternalId = null;
       state.loggedInStudentMatric = null;
-      ['coordinator', 'assessor', 'student'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
-      document.getElementById('view-login').classList.remove('hidden');
       document.getElementById('header-actor-pill').classList.add('hidden');
       document.getElementById('header-actor-pill').classList.remove('flex');
       document.getElementById('school-scope-bar').classList.add('hidden');
       document.getElementById('mobile-menu-btn').classList.add('hidden');
-      document.getElementById('mobile-menu-btn').classList.remove('flex');
-      showToast('Signed Out', 'Please enter your PIN to sign back in.');
+      showAllViewsHidden();
+      document.getElementById('view-login').classList.remove('hidden');
+      showToast('Signed Out', 'You have been securely signed out.');
     }
 
-    function switchMode(mode) {
-      if (mode === 'coordinator' && !['superadmin', 'coordinator'].includes(state.authenticatedRole)) {
-        globalSignOut();
-        selectLoginRole('coordinator');
-        showToast('Authentication Required', 'Please sign in with a Coordinator or Super Admin PIN.', 'warning');
-        return;
-      }
-      if (mode === 'assessor' && state.authenticatedRole !== 'assessor') {
-        globalSignOut();
-        selectLoginRole('assessor');
-        return;
-      }
-      if (mode === 'student' && state.authenticatedRole !== 'student') {
-        globalSignOut();
-        selectLoginRole('student');
-        return;
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // 5. LOOKUP, RBAC & GRADING HELPERS
-    // -----------------------------------------------------------------------
-    function getSchool(id) { return state.schools.find(s => s.id === id) || { id, code: id, name: id, departments: [] }; }
-    function getSession(id) { return state.sessions.find(s => s.id === id) || state.sessions[0] || { id: 'SES-2025-2026', name: '2025/2026 Session', status: 'Active' }; }
-    function getDeptLabel(code) { return DEPT_LABELS[code] ? `${DEPT_LABELS[code]} (${code})` : code; }
-    function getLecturer(id) { return state.lecturers.find(l => l.id === id) || null; }
-    function getFilteredGroups() {
-      return state.groups.filter(g => {
-        const gSession = g.sessionId || 'SES-2025-2026';
-        const matchSession = gSession === state.activeSessionId;
-        const matchSchool = state.selectedSchoolId === 'ALL' || g.schoolId === state.selectedSchoolId;
-        return matchSession && matchSchool;
-      });
-    }
-    function getFilteredLecturers() {
-      return state.selectedSchoolId === 'ALL' ? state.lecturers : state.lecturers.filter(l => l.schoolId === state.selectedSchoolId);
-    }
-    function checkSchoolWritePermission(targetSchoolId, actionLabel) {
-      const actor = getActiveActor();
-      if (actor.role === 'Super Admin' || actor.schoolId === targetSchoolId) return true;
-      appendAuditLog({ action: 'RBAC_VIOLATION_BLOCKED', target: `${actionLabel} (${targetSchoolId})`, beforeVal: actor.schoolId, afterVal: `Blocked write to ${targetSchoolId}` });
-      showToast('Read-Only School Scope', `You can view all groups, but only edit records inside ${actor.schoolId}.`, 'warning');
-      return false;
-    }
-    function avgStageScore(stageMap) {
-      const vals = Object.values(stageMap || {}).map(s => Number(s.total)).filter(n => !Number.isNaN(n));
-      if (!vals.length) return null;
-      return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
-    }
-    function computeOverallGroupGrade(group) {
-      const hasExt = Boolean(group.hasExternalExaminer);
-      const weights = hasExt ? { proposal: 30, final: 50, external: 20 } : { proposal: 30, final: 70, external: 0 };
-      const proposalScore = avgStageScore(group.scores && group.scores.Proposal);
-      const finalScore = avgStageScore(group.scores && group.scores.Final);
-      const externalScore = hasExt && group.externalExaminerScore !== null ? Number(group.externalExaminerScore) : null;
-      let earned = 0;
-      if (proposalScore !== null) earned += proposalScore * (weights.proposal / 100);
-      if (finalScore !== null) earned += finalScore * (weights.final / 100);
-      if (hasExt && externalScore !== null) earned += externalScore * (weights.external / 100);
-      earned = Math.round(earned * 10) / 10;
-      const isFinalized = proposalScore !== null && finalScore !== null && (!hasExt || externalScore !== null);
-      const letter = earned >= 70 ? 'A' : earned >= 60 ? 'B' : earned >= 50 ? 'C' : earned >= 45 ? 'D' : earned > 0 ? 'F' : '—';
-      const standing = !isFinalized ? 'IN PROGRESS' : earned >= 45 ? 'PASS' : 'FAIL';
-      return { hasExt, weights, proposalScore, finalScore, externalScore, earned, isFinalized, letter, standing };
-    }
-
-    // -----------------------------------------------------------------------
-    // 6. ACADEMIC SESSION MANAGEMENT (SUPER ADMIN ONLY)
-    // -----------------------------------------------------------------------
-    function openAddSessionModal() {
-      const actor = getActiveActor();
-      if (actor.role !== 'Super Admin') {
-        showToast('Super Admin Only', 'Only Super Admin can create or enable a new academic session.', 'warning');
-        return;
-      }
-      document.getElementById('new-session-name').value = '';
-      document.getElementById('modal-add-session').classList.remove('hidden');
-    }
-
-    async function handleAddSession(e) {
+    async function handleForcePinUpdate(e) {
       e.preventDefault();
-      const actor = getActiveActor();
-      if (actor.role !== 'Super Admin') return;
-      const name = sanitizeText(document.getElementById('new-session-name').value, 40);
-      if (!name) return;
-      const startDate = document.getElementById('new-session-start').value || '';
-      const endDate = document.getElementById('new-session-end').value || '';
-      const activateNow = document.getElementById('new-session-activate').checked;
-      const id = 'SES-' + name.replace(/[^A-Za-z0-9]/g, '-').toUpperCase().slice(0, 20);
-      if (state.sessions.some(s => s.id === id || s.name.toLowerCase() === name.toLowerCase())) {
-        showToast('Session Exists', `"${name}" has already been created.`, 'warning');
-        return;
-      }
-      if (activateNow) {
-        state.sessions.forEach(s => { if (s.status === 'Active') s.status = 'Archived'; });
-      }
-      state.sessions.unshift({
-        id,
-        name,
-        startDate,
-        endDate,
-        status: activateNow ? 'Active' : 'Upcoming'
-      });
-      if (activateNow) state.activeSessionId = id;
-      await appendAuditLog({ action: 'SESSION_CREATED', target: name, beforeVal: 'None', afterVal: activateNow ? 'Enabled & Active' : 'Upcoming' });
-      e.target.reset();
-      closeModal('modal-add-session');
-      populateSchoolDropdowns();
-      refreshAllViews();
-      showToast('Session Enabled', `${name} is ready for student allocation.`);
+      const p1 = document.getElementById('new-personal-pin').value.trim();
+      const p2 = document.getElementById('confirm-personal-pin').value.trim();
+      const err = document.getElementById('force-change-error');
+      if (!/^\d{6}$/.test(p1) || p1 !== p2) { err.textContent = 'PINs must match and be exactly 6 digits.'; err.classList.remove('hidden'); return; }
+      const l = getLecturer(state.loggedInAssessorId);
+      l.pinEscrow = p1; l.pinHash = await hashPinWithSalt(p1, l.salt); l.status = 'Active';
+      err.classList.add('hidden');
+      document.getElementById('assessor-force-change-screen').classList.add('hidden');
+      document.getElementById('assessor-workspace').classList.remove('hidden');
+      renderAssessorGroups();
+      showToast('PIN Updated', 'Your personal PIN has been saved.');
+    }
+
+    async function handleStudentForcePinUpdate(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('stu-new-personal-pin').value.trim();
+      const p2 = document.getElementById('stu-confirm-personal-pin').value.trim();
+      const err = document.getElementById('stu-force-change-error');
+      if (!/^\d{6}$/.test(p1) || p1 !== p2) { err.textContent = 'PINs must match and be exactly 6 digits.'; err.classList.remove('hidden'); return; }
+      const rec = findStudentRecord(state.loggedInStudentMatric);
+      rec.student.pinEscrow = p1; rec.student.pinHash = await hashPinWithSalt(p1, rec.student.salt); rec.student.status = 'Active';
+      err.classList.add('hidden');
+      document.getElementById('student-force-change-screen').classList.add('hidden');
+      document.getElementById('student-workspace').classList.remove('hidden');
+      renderStudentPortal(rec.student.matric);
+      showToast('PIN Updated', 'Welcome to your student portal.');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. ACADEMIC SESSIONS & SCHOOL DROPDOWNS
+    // -----------------------------------------------------------------------
+    function populateSessionDropdown() {
+      const sel = document.getElementById('global-session-filter');
+      if (!sel) return;
+      sel.innerHTML = state.sessions.map(s => `<option value="${s.id}">${s.name} (${s.status})</option>`).join('');
+      sel.value = state.activeSessionId;
     }
 
     function changeActiveSession(sessionId) {
       state.activeSessionId = sessionId;
       refreshAllViews();
-      showToast('Session Switched', `Now viewing ${getSession(sessionId).name}.`);
+    }
+
+    function openAddSessionModal() {
+      if (getActiveActor().role !== 'Super Admin') { showToast('Super Admin Only', 'Only Super Admin can create sessions.', 'warning'); return; }
+      document.getElementById('modal-add-session').classList.remove('hidden');
+    }
+
+    async function handleAddSession(e) {
+      e.preventDefault();
+      if (getActiveActor().role !== 'Super Admin') return;
+      const name = sanitizeText(document.getElementById('new-session-name').value, 40);
+      const startDate = document.getElementById('new-session-start').value || '2026-09-14';
+      const endDate = document.getElementById('new-session-end').value || '2027-06-30';
+      const activate = document.getElementById('new-session-activate').checked;
+      const id = 'SES-' + name.replace(/[^A-Za-z0-9]/g, '-').toUpperCase().slice(0, 16) + '-' + Date.now().toString().slice(-3);
+      if (activate) state.sessions.forEach(s => { if (s.status === 'Active') s.status = 'Archived'; });
+      state.sessions.unshift({ id, name, startDate, endDate, status: activate ? 'Active' : 'Upcoming' });
+      if (activate) state.activeSessionId = id;
+      await appendAuditLog({ action: 'SESSION_CREATED', target: name, beforeVal: 'None', afterVal: activate ? 'Enabled & Active' : 'Created' });
+      e.target.reset();
+      closeModal('modal-add-session');
+      populateSessionDropdown();
+      refreshAllViews();
+      showToast('Session Created', `${name} is ready.`);
     }
 
     async function activateSession(sessionId) {
-      const actor = getActiveActor();
-      if (actor.role !== 'Super Admin') {
-        showToast('Super Admin Only', 'Only Super Admin can activate an academic session.', 'warning');
-        return;
-      }
-      const target = state.sessions.find(s => s.id === sessionId);
-      if (!target) return;
-      state.sessions.forEach(s => {
-        if (s.id === sessionId) s.status = 'Active';
-        else if (s.status === 'Active') s.status = 'Archived';
-      });
+      if (getActiveActor().role !== 'Super Admin') return;
+      state.sessions.forEach(s => s.status = s.id === sessionId ? 'Active' : 'Archived');
       state.activeSessionId = sessionId;
-      await appendAuditLog({ action: 'SESSION_ACTIVATED', target: target.name, beforeVal: 'Inactive/Archived', afterVal: 'Active' });
-      populateSchoolDropdowns();
+      populateSessionDropdown();
       refreshAllViews();
-      showToast('Session Activated', `${target.name} is now Active for coordinator allocation.`);
+      showToast('Session Activated', `${getSession(sessionId).name} is now active.`);
     }
 
     function renderSessionsTable() {
       const tbody = document.getElementById('sessions-table-body');
       if (!tbody) return;
-      const actor = getActiveActor();
-      const isSuperAdmin = actor.role === 'Super Admin';
-
+      const isSA = getActiveActor().role === 'Super Admin';
       tbody.innerHTML = state.sessions.map(s => {
-        const sGroups = state.groups.filter(g => (g.sessionId || 'SES-2025-2026') === s.id);
-        const sStudents = sGroups.reduce((acc, g) => acc + g.members.length, 0);
-        const isCurrent = s.id === state.activeSessionId;
-        const badgeClass = s.status === 'Active'
-          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : s.status === 'Upcoming'
-            ? 'bg-blue-50 text-bu-blue border border-blue-200'
-            : 'bg-slate-100 text-slate-600 border border-slate-200';
-        const dates = (s.startDate || s.endDate) ? `${s.startDate || 'TBD'} → ${s.endDate || 'TBD'}` : 'Not specified';
+        const gs = state.groups.filter(g => (g.sessionId || 'SES-2025-2026') === s.id);
+        const stCount = gs.reduce((a, g) => a + g.members.length, 0);
         return `
-          <tr class="hover:bg-slate-50/70">
-            <td class="py-3.5 px-4">
-              <div class="font-bold text-slate-900">${s.name}</div>
-              <div class="font-mono text-[10px] text-slate-500">${s.id}</div>
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-600 font-mono">${dates}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-700">${sGroups.length} Group(s) • ${sStudents} Student(s)</td>
-            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${s.status}</span></td>
-            <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
-              ${!isCurrent ? `<button onclick="changeActiveSession('${s.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">View</button>` : `<span class="text-[11px] font-semibold text-bu-blue mr-1">Viewing</span>`}
-              ${(isSuperAdmin && s.status !== 'Active') ? `<button onclick="activateSession('${s.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Activate</button>` : ''}
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-bold text-slate-900">${s.name}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 font-mono">${s.startDate} → ${s.endDate}</td>
+            <td class="py-3 px-4 text-xs font-mono">${gs.length} groups / ${stCount} students</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${s.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${s.status}</span></td>
+            <td class="py-3 px-4 text-right space-x-1.5">
+              <button onclick="changeActiveSession('${s.id}'); populateSessionDropdown();" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200">View</button>
+              ${isSA && s.status !== 'Active' ? `<button onclick="activateSession('${s.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Activate</button>` : ''}
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // -----------------------------------------------------------------------
-    // 7. COORDINATOR VIEWS & ALL GROUPS FILTERING
-    // -----------------------------------------------------------------------
     function populateSchoolDropdowns() {
-      const sesSel = document.getElementById('global-session-filter');
-      if (sesSel) {
-        sesSel.innerHTML = state.sessions.map(s => `<option value="${s.id}" ${s.id === state.activeSessionId ? 'selected' : ''}>${s.name} (${s.status})</option>`).join('');
-      }
-      const actor = getActiveActor();
-      const bannerNewSesBtn = document.getElementById('banner-btn-new-session');
-      if (bannerNewSesBtn) bannerNewSesBtn.classList.toggle('hidden', actor.role !== 'Super Admin');
-
-      document.getElementById('global-school-filter').innerHTML =
-        `<option value="ALL">All Schools (${state.schools.length})</option>` +
-        state.schools.map(s => `<option value="${s.id}" ${s.id === state.selectedSchoolId ? 'selected' : ''}>${s.name} (${s.code})</option>`).join('');
-
-      const sOpts = state.schools.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
-      document.getElementById('manual-school').innerHTML = sOpts;
-      document.getElementById('paste-school-select').innerHTML = sOpts;
-      document.getElementById('new-lec-school').innerHTML = sOpts;
-      const coordSchoolEl = document.getElementById('new-coord-school');
-      if (coordSchoolEl) coordSchoolEl.innerHTML = sOpts;
-
-      const deptSet = new Set();
-      state.schools.forEach(s => (s.departments || []).forEach(d => deptSet.add(d)));
-      const deptSel = document.getElementById('groups-dept-filter');
-      if (deptSel) {
-        const prev = deptSel.value || 'ALL';
-        deptSel.innerHTML = `<option value="ALL">All Departments</option>` + Array.from(deptSet).map(d => `<option value="${d}">${d}</option>`).join('');
-        deptSel.value = Array.from(deptSet).includes(prev) ? prev : 'ALL';
-      }
-
-      const scopeBadge = document.getElementById('rbac-scope-badge');
-      if (scopeBadge) {
-        scopeBadge.textContent = actor.role === 'Super Admin' ? 'Super Admin • All Schools' : `${actor.role} • View All / Edit ${actor.schoolId}`;
-      }
+      const optsAll = `<option value="ALL">All University Schools</option>` + state.schools.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+      const optsOnly = state.schools.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+      document.getElementById('global-school-filter').innerHTML = optsAll;
+      document.getElementById('global-school-filter').value = state.selectedSchoolId;
+      ['manual-school', 'paste-school-select', 'new-lec-school'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = optsOnly;
+      });
       onManualSchoolChange();
-    }
-
-    function viewAllGroups() {
-      state.selectedSchoolId = 'ALL';
-      document.getElementById('global-school-filter').value = 'ALL';
-      const s = document.getElementById('groups-search-input');
-      const d = document.getElementById('groups-dept-filter');
-      if (s) s.value = '';
-      if (d) d.value = 'ALL';
-      refreshAllViews();
-      showToast('All Groups', `Showing all groups for ${getSession(state.activeSessionId).name}.`);
+      const deptFilter = document.getElementById('groups-dept-filter');
+      if (deptFilter) {
+        const allDepts = Array.from(new Set(state.schools.flatMap(s => s.departments)));
+        deptFilter.innerHTML = `<option value="ALL">All Departments</option>` + allDepts.map(d => `<option value="${d}">${d}</option>`).join('');
+      }
     }
 
     function onManualSchoolChange() {
-      const schoolId = document.getElementById('manual-school').value;
-      const school = getSchool(schoolId);
-      const depts = school.departments || [];
-      document.getElementById('manual-dept').innerHTML = depts.map(d => `<option value="${d}">${getDeptLabel(d)}</option>`).join('');
-      const lecs = state.lecturers.filter(l => l.schoolId === schoolId);
-      document.getElementById('manual-supervisor').innerHTML = lecs.length
-        ? lecs.map(l => `<option value="${l.id}">${l.name} [${l.department}]</option>`).join('')
-        : `<option value="">No lecturers yet</option>`;
+      const sid = document.getElementById('manual-school').value;
+      const sch = getSchool(sid);
+      document.getElementById('manual-dept').innerHTML = sch.departments.map(d => `<option value="${d}">${d} — ${getDeptLabel(d)}</option>`).join('');
+      document.getElementById('manual-supervisor').innerHTML = state.lecturers.filter(l => l.schoolId === sid).map(l => `<option value="${l.id}">${l.name} [${l.department}]</option>`).join('');
       syncManualDeptLocks();
     }
 
     function syncManualDeptLocks() {
-      const dept = document.getElementById('manual-dept').value;
-      document.querySelectorAll('.manual-dept-pill').forEach(el => el.textContent = dept);
+      const dept = document.getElementById('manual-dept').value || 'IFT';
+      document.querySelectorAll('.manual-dept-pill').forEach(p => p.textContent = dept);
     }
 
+    // -----------------------------------------------------------------------
+    // 6. INTAKE (MANUAL / PASTE / EXCEL) & ALL GROUPS TABLE
+    // -----------------------------------------------------------------------
     function switchIntakeMode(mode) {
       ['manual', 'paste', 'excel'].forEach(m => {
         document.getElementById(`intake-panel-${m}`).classList.toggle('hidden', m !== mode);
-        document.getElementById(`intake-btn-${m}`).className = m === mode
+        const btn = document.getElementById(`intake-btn-${m}`);
+        btn.className = m === mode
           ? 'px-3 py-2 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition min-h-[38px]'
           : 'px-3 py-2 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition min-h-[38px]';
       });
-    }
-
-    function isMatricAlreadyEnrolled(matric) {
-      return state.groups.some(g => (g.sessionId || 'SES-2025-2026') === state.activeSessionId && g.members.some(m => m.matric === matric));
-    }
-
-    function pickPanelAssessorsForSchool(schoolId, supervisorId) {
-      const pool = state.lecturers.filter(l => l.schoolId === schoolId && l.id !== supervisorId);
-      return {
-        assessor1Id: pool[0] ? pool[0].id : supervisorId,
-        assessor2Id: pool[1] ? pool[1].id : (pool[0] ? pool[0].id : supervisorId)
-      };
     }
 
     async function handleManualGroupSubmit(e) {
       e.preventDefault();
       const schoolId = document.getElementById('manual-school').value;
       if (!checkSchoolWritePermission(schoolId, 'Create Group')) return;
-      const lockedDept = normalizeDeptCode(document.getElementById('manual-dept').value);
+      const dept = normalizeDeptCode(document.getElementById('manual-dept').value);
       const supervisorId = document.getElementById('manual-supervisor').value;
-      const title = sanitizeText(document.getElementById('manual-topic').value, 140) || `${lockedDept} Senior Project`;
-
+      const title = sanitizeText(document.getElementById('manual-topic').value, 140) || 'Untitled Senior Project';
       const members = [];
-      for (let i = 1; i <= 3; i++) {
-        const matric = sanitizeMatric(document.getElementById(`m-s${i}-matric`).value);
-        const name = sanitizeText(document.getElementById(`m-s${i}-name`).value, 80);
-        const enteredDeptRaw = document.getElementById(`m-s${i}-dept`).value.trim();
-        const enteredDept = enteredDeptRaw ? normalizeDeptCode(enteredDeptRaw) : lockedDept;
-        const email = sanitizeText(document.getElementById(`m-s${i}-email`).value, 120);
-        const phone = sanitizePhone(document.getElementById(`m-s${i}-phone`).value);
-        if (matric && name) {
-          if (enteredDept !== lockedDept) {
-            await appendAuditLog({ action: 'CROSS_DEPT_BLOCKED', target: `${matric} (${enteredDept} vs ${lockedDept})`, beforeVal: lockedDept, afterVal: `Rejected ${enteredDept}` });
-            showToast('Cross-Dept Blocked', `${name} (${enteredDept}) cannot join a ${lockedDept} group.`, 'warning');
-            return;
-          }
-          if (isMatricAlreadyEnrolled(matric)) {
-            showToast('Duplicate Matric', `${matric} is already assigned in this session.`, 'warning');
-            return;
-          }
-          const pin = generateSixDigitPin();
-          const salt = 'st' + Math.random().toString(36).slice(2, 6);
-          members.push({
-            matric, name, dept: lockedDept,
-            email: email || `${matric.toLowerCase().replace(/\//g, '.')}@student.babcock.edu.ng`,
-            phone: phone || '+2348000000000',
-            salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt),
-            status: 'Active', failedAttempts: 0, lockedUntil: 0
-          });
+      for (const n of [1, 2, 3]) {
+        const matric = sanitizeMatric(document.getElementById(`m-s${n}-matric`).value);
+        const name = sanitizeText(document.getElementById(`m-s${n}-name`).value, 80);
+        if (!matric || !name) continue;
+        const dCheck = document.getElementById(`m-s${n}-dept`).value.trim();
+        if (dCheck && normalizeDeptCode(dCheck) !== dept) {
+          await appendAuditLog({ action: 'CROSS_DEPT_BLOCKED', target: matric, beforeVal: dept, afterVal: normalizeDeptCode(dCheck) });
+          showToast('Cross-Dept Blocked', `${name} (${normalizeDeptCode(dCheck)}) does not match ${dept}.`, 'warning');
+          return;
         }
+        const email = sanitizeText(document.getElementById(`m-s${n}-email`).value, 120) || `${matric.replace(/\//g, '').toLowerCase()}@student.babcock.edu.ng`;
+        const phone = sanitizePhone(document.getElementById(`m-s${n}-phone`).value) || '+2348000000000';
+        const pin = generateSixDigitPin();
+        const salt = 'st' + Math.random().toString(36).slice(2, 6);
+        members.push({ matric, name, dept, email, phone, salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt), status: 'Active', failedAttempts: 0, lockedUntil: 0 });
       }
-      if (!members.length) return;
-      const groupId = `${schoolId}-G${String(state.groups.filter(g => g.schoolId === schoolId && (g.sessionId || 'SES-2025-2026') === state.activeSessionId).length + 1).padStart(2, '0')}`;
-      const { assessor1Id, assessor2Id } = pickPanelAssessorsForSchool(schoolId, supervisorId);
-      state.groups.push({ id: groupId, sessionId: state.activeSessionId, schoolId, department: lockedDept, title, members, supervisorId, assessor1Id, assessor2Id, hasExternalExaminer: false, externalExaminerScore: null, scores: { Proposal: {}, Final: {} } });
-      members.forEach(m => queuePinEmail({ to: m.email, recipientName: m.name, role: 'Student', staffIdOrMatric: m.matric, pin: m.pinEscrow, reason: `New Group (${groupId}) Welcome PIN`, schoolId }));
-      await appendAuditLog({ action: 'GROUP_CREATED_DEPT_LOCKED', target: `${groupId} [${lockedDept}]`, beforeVal: getSession(state.activeSessionId).name, afterVal: `${members.length} student(s)` });
-      for (let i = 1; i <= 3; i++) ['matric', 'name', 'dept', 'email', 'phone'].forEach(k => document.getElementById(`m-s${i}-${k}`).value = '');
-      document.getElementById('manual-topic').value = '';
+      if (!members.length) { showToast('Missing Students', 'Enter at least Student 1.', 'warning'); return; }
+      const schoolLecs = state.lecturers.filter(l => l.schoolId === schoolId && l.id !== supervisorId);
+      const id = `GRP-${dept}-${String(state.groups.length + 1).padStart(2, '0')}`;
+      state.groups.unshift({
+        id, sessionId: state.activeSessionId, schoolId, department: dept, title,
+        supervisorId, assessor1Id: schoolLecs[0]?.id || '', assessor2Id: schoolLecs[1]?.id || '',
+        hasExternalExaminer: true, externalExaminerScore: null, externalRubric: null, supervisorScore: null, defenseApproved: false, gradesReleased: false,
+        members, proposedTopics: [], documents: [], correspondence: [], scores: { Proposal: {}, Final: {} }
+      });
+      members.forEach(m => queuePinEmail({ to: m.email, recipientName: m.name, role: 'Student', staffIdOrMatric: m.matric, pin: m.pinEscrow, reason: `Assigned to ${id}`, schoolId }));
+      await appendAuditLog({ action: 'GROUP_CREATED', target: id, beforeVal: 'None', afterVal: `${members.length} students (${dept})` });
+      e.target.reset();
       refreshAllViews();
-      showToast('Group Created', `${groupId} formed and PIN emails queued in Outbox.`);
+      showToast('Group Created', `${id} created & student PINs queued in Email Outbox.`);
     }
 
     function insertSamplePasteData() {
       document.getElementById('paste-textarea').value = [
-        '22/2101\tAdekunle Bello\tIFT\ta.bello@student.babcock.edu.ng\t+2348031112233',
-        '22/2102\tDamilare Ojo\tIFT\td.ojo@student.babcock.edu.ng\t+2348062223344',
-        '22/2103\tYusuf Abdullahi\tIFT\ty.abdullahi@student.babcock.edu.ng\t+2348093334455',
-        '22/2104\tChidinma Okafor\tSENG\tc.okafor@student.babcock.edu.ng\t+2348054445566',
-        '22/2105\tSamuel Oluwasegun\tSENG\ts.oluwasegun@student.babcock.edu.ng\t+2348125556677'
+        '22/1001, Adekunle Bello, IFT, a.bello@student.babcock.edu.ng, +2348031112233',
+        '22/1002, Grace Osei, IFT, g.osei@student.babcock.edu.ng, +2348032223344',
+        '22/1003, Samuel Ajayi, SENG, s.ajayi@student.babcock.edu.ng, +2348033334455'
       ].join('\n');
       previewPastedStudents();
     }
 
     function previewPastedStudents() {
-      const raw = document.getElementById('paste-textarea').value.trim();
-      const lines = raw ? raw.split(/\r?\n/).filter(Boolean) : [];
-      const rows = [];
-      const buckets = {};
+      const raw = (document.getElementById('paste-textarea').value || '').trim();
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const byDept = {};
       lines.forEach(line => {
-        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
-        if (cols.length < 3) return;
-        const matric = sanitizeMatric(cols[0]);
-        const name = sanitizeText(cols[1], 80);
-        const dept = normalizeDeptCode(cols[2]);
-        const email = sanitizeText(cols[3] || `${matric.toLowerCase().replace(/\//g, '.')}@student.babcock.edu.ng`, 120);
-        const phone = sanitizePhone(cols[4] || '+2348000000000');
-        if (!matric || !name || !dept || isMatricAlreadyEnrolled(matric)) return;
-        rows.push({ matric, name, dept, email, phone });
-        buckets[dept] = (buckets[dept] || 0) + 1;
+        const [matric, name, dept, email, phone] = line.split(',').map(s => (s || '').trim());
+        if (!matric || !name) return;
+        const d = normalizeDeptCode(dept || 'IFT');
+        if (!byDept[d]) byDept[d] = [];
+        byDept[d].push({ matric: sanitizeMatric(matric), name: sanitizeText(name, 80), dept: d, email: email || `${sanitizeMatric(matric).replace(/\//g, '').toLowerCase()}@student.babcock.edu.ng`, phone: sanitizePhone(phone) || '+2348000000000' });
       });
-      state.parsedPasteCache = rows;
-      const summary = document.getElementById('paste-preview-summary');
-      summary.innerHTML = rows.length
-        ? `<p class="font-semibold text-slate-900">${rows.length} student(s) partitioned by dept:</p><ul class="list-disc pl-4 text-[11px]">${Object.entries(buckets).map(([d, c]) => `<li><strong>${d}:</strong> ${c} → ${Math.ceil(c / 3)} group(s)</li>`).join('')}</ul>`
+      state.pendingPasteGroups = byDept;
+      const depts = Object.keys(byDept);
+      document.getElementById('paste-preview-summary').innerHTML = depts.length
+        ? depts.map(d => `<div><strong>${d}:</strong> ${byDept[d].length} student(s) → ${Math.ceil(byDept[d].length / 3)} group(s)</div>`).join('')
         : 'Paste rows to preview strict per-department grouping.';
-      document.getElementById('btn-commit-paste').disabled = rows.length === 0;
+      document.getElementById('btn-commit-paste').disabled = !depts.length;
     }
 
     async function commitPastedGroups() {
       const schoolId = document.getElementById('paste-school-select').value;
-      if (!checkSchoolWritePermission(schoolId, 'Bulk Paste')) return;
+      if (!checkSchoolWritePermission(schoolId, 'Bulk Partition')) return;
       const lecs = state.lecturers.filter(l => l.schoolId === schoolId);
-      if (!lecs.length) return;
-      const byDept = {};
-      for (const s of state.parsedPasteCache) {
-        const pin = generateSixDigitPin();
-        const salt = 'st' + Math.random().toString(36).slice(2, 6);
-        const stu = { ...s, salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt), status: 'Active', failedAttempts: 0, lockedUntil: 0 };
-        if (!byDept[s.dept]) byDept[s.dept] = [];
-        byDept[s.dept].push(stu);
-      }
-      let total = 0;
-      for (const [dept, list] of Object.entries(byDept)) {
-        for (let i = 0; i < list.length; i += 3) {
-          const chunk = list.slice(i, i + 3);
-          const sup = lecs.find(l => l.department === dept) || lecs[total % lecs.length];
-          const { assessor1Id, assessor2Id } = pickPanelAssessorsForSchool(schoolId, sup.id);
-          const groupId = `${schoolId}-G${String(state.groups.filter(g => g.schoolId === schoolId && (g.sessionId || 'SES-2025-2026') === state.activeSessionId).length + 1).padStart(2, '0')}`;
-          state.groups.push({ id: groupId, sessionId: state.activeSessionId, schoolId, department: dept, title: `${getDeptLabel(dept)} Project (${groupId})`, members: chunk, supervisorId: sup.id, assessor1Id, assessor2Id, hasExternalExaminer: false, externalExaminerScore: null, scores: { Proposal: {}, Final: {} } });
-          chunk.forEach(m => queuePinEmail({ to: m.email, recipientName: m.name, role: 'Student', staffIdOrMatric: m.matric, pin: m.pinEscrow, reason: `New Group (${groupId}) Welcome PIN`, schoolId }));
-          total++;
+      let created = 0;
+      for (const [dept, students] of Object.entries(state.pendingPasteGroups)) {
+        for (let i = 0; i < students.length; i += 3) {
+          const chunk = [];
+          for (const s of students.slice(i, i + 3)) {
+            const pin = generateSixDigitPin();
+            const salt = 'st' + Math.random().toString(36).slice(2, 6);
+            chunk.push({ ...s, salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt), status: 'Active', failedAttempts: 0, lockedUntil: 0 });
+          }
+          const id = `GRP-${dept}-${String(state.groups.length + 1).padStart(2, '0')}`;
+          state.groups.unshift({
+            id, sessionId: state.activeSessionId, schoolId, department: dept, title: 'Pending Topic Proposal',
+            supervisorId: lecs[0]?.id || '', assessor1Id: lecs[1]?.id || '', assessor2Id: lecs[2]?.id || '',
+            hasExternalExaminer: true, externalExaminerScore: null, externalRubric: null, supervisorScore: null, defenseApproved: false, gradesReleased: false,
+            members: chunk, proposedTopics: [], documents: [], correspondence: [], scores: { Proposal: {}, Final: {} }
+          });
+          chunk.forEach(m => queuePinEmail({ to: m.email, recipientName: m.name, role: 'Student', staffIdOrMatric: m.matric, pin: m.pinEscrow, reason: `Bulk Group (${id})`, schoolId }));
+          created++;
         }
       }
       document.getElementById('paste-textarea').value = '';
       previewPastedStudents();
       refreshAllViews();
-      showToast('Batch Created', `Created ${total} group(s) & queued welcome PIN emails.`);
+      showToast('Groups Partitioned', `Created ${created} department-isolated group(s).`);
     }
 
     function downloadExcelTemplate() {
-      if (typeof XLSX === 'undefined') { showToast('Loading', 'Please wait for SheetJS.', 'warning'); return; }
-      const ws = XLSX.utils.json_to_sheet([
-        { 'Matric No': '22/3001', 'Full Name': 'Oluwaseun Adeyemi', Department: 'IFT', Email: 'o.adeyemi@student.babcock.edu.ng', Mobile: '+2348031234567' },
-        { 'Matric No': '22/3002', 'Full Name': 'Chiamaka Nwosu', Department: 'IFT', Email: 'c.nwosu@student.babcock.edu.ng', Mobile: '+2348052345678' }
+      if (typeof XLSX === 'undefined') { showToast('Library Unavailable', 'SheetJS failed to load.', 'warning'); return; }
+      const ws = XLSX.utils.aoa_to_sheet([
+        ['Matric No', 'Full Name', 'Department', 'Email', 'Mobile'],
+        ['22/1001', 'Adekunle Bello', 'IFT', 'a.bello@student.babcock.edu.ng', '+2348031112233']
       ]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'BUSPP_Students');
-      XLSX.writeFile(wb, 'BUSPP_SameDept_Grouping_Template.xlsx');
+      XLSX.utils.book_append_sheet(wb, ws, 'Students');
+      XLSX.writeFile(wb, 'BUSPP_Student_Intake_Template.xlsx');
     }
 
     function handleExcelFileUpload(event) {
       const file = event.target.files[0];
-      if (!file) return;
+      if (!file || typeof XLSX === 'undefined') return;
       const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-          const schoolId = state.selectedSchoolId !== 'ALL' ? state.selectedSchoolId : 'SOC';
-          if (!checkSchoolWritePermission(schoolId, 'Excel Upload')) return;
-          const lecs = state.lecturers.filter(l => l.schoolId === schoolId);
-          if (!lecs.length) return;
-          const byDept = {};
-          for (const r of rows) {
-            const matric = sanitizeMatric(r['Matric No'] || r.Matric_No || '');
-            const name = sanitizeText(r['Full Name'] || r.Student_Name || '', 80);
-            const dept = normalizeDeptCode(r.Department || '');
-            const email = sanitizeText(r.Email || `${matric.toLowerCase().replace(/\//g, '.')}@student.babcock.edu.ng`, 120);
-            const phone = sanitizePhone(r.Mobile || r.Phone || '+2348000000000');
-            if (!matric || !name || !dept || isMatricAlreadyEnrolled(matric)) continue;
-            const pin = generateSixDigitPin();
-            const salt = 'st' + Math.random().toString(36).slice(2, 6);
-            if (!byDept[dept]) byDept[dept] = [];
-            byDept[dept].push({ matric, name, dept, email, phone, salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt), status: 'Active', failedAttempts: 0, lockedUntil: 0 });
-          }
-          let count = 0;
-          for (const [dept, list] of Object.entries(byDept)) {
-            for (let i = 0; i < list.length; i += 3) {
-              const chunk = list.slice(i, i + 3);
-              const sup = lecs.find(l => l.department === dept) || lecs[count % lecs.length];
-              const { assessor1Id, assessor2Id } = pickPanelAssessorsForSchool(schoolId, sup.id);
-              const groupId = `${schoolId}-G${String(state.groups.filter(g => g.schoolId === schoolId && (g.sessionId || 'SES-2025-2026') === state.activeSessionId).length + 1).padStart(2, '0')}`;
-              state.groups.push({ id: groupId, sessionId: state.activeSessionId, schoolId, department: dept, title: `${getDeptLabel(dept)} Project (${groupId})`, members: chunk, supervisorId: sup.id, assessor1Id, assessor2Id, hasExternalExaminer: false, externalExaminerScore: null, scores: { Proposal: {}, Final: {} } });
-              chunk.forEach(m => queuePinEmail({ to: m.email, recipientName: m.name, role: 'Student', staffIdOrMatric: m.matric, pin: m.pinEscrow, reason: `Excel Import (${groupId}) Welcome PIN`, schoolId }));
-              count++;
-            }
-          }
-          refreshAllViews();
-          showToast('Excel Imported', `Created ${count} group(s) & queued PIN emails.`);
-        } catch {
-          showToast('Upload Error', 'Invalid spreadsheet file.', 'warning');
-        } finally {
-          event.target.value = '';
-        }
+      reader.onload = (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }).slice(1);
+        document.getElementById('paste-textarea').value = rows.filter(r => r[0] && r[1]).map(r => r.map(c => sanitizeText(c, 80)).join(', ')).join('\n');
+        switchIntakeMode('paste');
+        previewPastedStudents();
+        showToast('Excel Loaded', 'Previewing rows for strict per-department grouping.');
       };
       reader.readAsArrayBuffer(file);
     }
 
+    function proposeStudentTopic(e, groupId) {
+      e.preventDefault();
+      const g = state.groups.find(i => i.id === groupId);
+      const rec = findStudentRecord(state.loggedInStudentMatric);
+      if (!g || !rec) return;
+      const text = sanitizeText(e.target.topic.value, 160);
+      if (!text) return;
+      if (!g.proposedTopics) g.proposedTopics = [];
+      g.proposedTopics.unshift({ id: 'TOP-' + Date.now(), text, proposedBy: rec.student.name, date: new Date().toISOString().slice(0, 10), status: 'Pending' });
+      e.target.reset();
+      renderStudentPortal(state.loggedInStudentMatric);
+      showToast('Topic Proposed', 'Submitted to your supervisor for approval.');
+    }
+
+    function viewAllGroups() {
+      state.selectedSchoolId = 'ALL';
+      const gs = document.getElementById('global-school-filter');
+      if (gs) gs.value = 'ALL';
+      const df = document.getElementById('groups-dept-filter');
+      if (df) df.value = 'ALL';
+      const si = document.getElementById('groups-search-input');
+      if (si) si.value = '';
+      renderGroupsTable();
+    }
+
     function renderGroupsTable() {
+      const tbody = document.getElementById('groups-table-body');
+      const mobile = document.getElementById('groups-mobile-cards');
+      if (!tbody || !mobile) return;
       const q = (document.getElementById('groups-search-input')?.value || '').toLowerCase();
-      const deptFilter = document.getElementById('groups-dept-filter')?.value || 'ALL';
+      const df = document.getElementById('groups-dept-filter')?.value || 'ALL';
       const groups = getFilteredGroups().filter(g => {
-        const matchDept = deptFilter === 'ALL' || g.department === deptFilter;
-        if (!matchDept) return false;
-        if (!q) return true;
+        const matchDept = df === 'ALL' || g.department === df;
         const sup = getLecturer(g.supervisorId);
-        return g.id.toLowerCase().includes(q) || g.title.toLowerCase().includes(q) || g.department.toLowerCase().includes(q) ||
+        const matchQ = !q || g.id.toLowerCase().includes(q) || g.title.toLowerCase().includes(q) ||
           (sup && sup.name.toLowerCase().includes(q)) ||
           g.members.some(m => m.name.toLowerCase().includes(q) || m.matric.toLowerCase().includes(q));
+        return matchDept && matchQ;
       });
 
-      document.getElementById('groups-table-count-label').textContent = `${groups.length} Group(s)`;
+      const countLabel = document.getElementById('groups-table-count-label');
+      if (countLabel) countLabel.textContent = `${groups.length} Group${groups.length === 1 ? '' : 's'}`;
+
       if (!groups.length) {
-        const emptyMsg = `<div class="p-6 text-center text-xs text-slate-400">No groups allocated yet for <strong>${getSession(state.activeSessionId).name}</strong>. Use Manual, Copy-Paste, or Excel intake above to begin allocation.</div>`;
-        document.getElementById('groups-table-body').innerHTML = `<tr><td colspan="6">${emptyMsg}</td></tr>`;
-        document.getElementById('groups-mobile-cards').innerHTML = emptyMsg;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">No project groups found for this session/filter.</td></tr>`;
+        mobile.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No project groups found.</div>`;
         return;
       }
 
-      document.getElementById('groups-table-body').innerHTML = groups.map(g => {
+      tbody.innerHTML = groups.map(g => {
         const sup = getLecturer(g.supervisorId);
-        const a1 = getLecturer(g.assessor1Id);
-        const a2 = getLecturer(g.assessor2Id);
         return `
           <tr class="hover:bg-slate-50/70">
-            <td class="py-3.5 px-4 align-top">
-              <span class="font-mono text-xs font-bold text-white bg-navy-900 px-2 py-0.5 rounded">${g.id}</span>
-              <span class="block text-[11px] font-semibold text-bu-blue mt-1">${g.schoolId} • <strong class="font-mono">${g.department}</strong></span>
+            <td class="py-3 px-4">
+              <div class="font-mono text-xs font-bold text-bu-blue">${g.id}</div>
+              <div class="text-[11px] text-slate-500">${g.schoolId} • ${g.department}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${g.defenseApproved ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${g.defenseApproved ? '✓ Approved' : 'Not Approved'}</span>
             </td>
-            <td class="py-3.5 px-4 align-top space-y-1">
-              ${g.members.map(m => `<div class="text-xs"><span class="font-mono text-[11px] text-bu-blue bg-blue-50 px-1 rounded">${m.matric}</span> <span class="font-medium">${m.name}</span></div>`).join('')}
+            <td class="py-3 px-4 space-y-0.5">
+              ${g.members.map(m => `<div class="text-xs"><span class="font-medium text-slate-900">${m.name}</span> <span class="font-mono text-slate-500">${m.matric}</span></div>`).join('')}
             </td>
-            <td class="py-3.5 px-4 align-top text-xs max-w-xs text-slate-700">${g.title}</td>
-            <td class="py-3.5 px-4 align-top text-xs font-semibold text-slate-900">${sup ? sup.name : '—'}</td>
-            <td class="py-3.5 px-4 align-top text-xs text-slate-500 space-y-0.5">
-              <div>1. ${a1 ? a1.name : '—'}</div>
-              <div>2. ${a2 ? a2.name : '—'}</div>
-              <span class="inline-flex mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${g.hasExternalExaminer ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}">
-                ${g.hasExternalExaminer ? 'External: YES' : 'External: Off'}
-              </span>
+            <td class="py-3 px-4 text-xs font-medium text-slate-800 max-w-[220px]">${g.title}</td>
+            <td class="py-3 px-4 text-xs text-slate-700">${sup ? sup.name : '—'}</td>
+            <td class="py-3 px-4 text-xs">
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Mandatory (20%)</span>
             </td>
-            <td class="py-3.5 px-4 align-top text-right">
-              <button onclick="openReassignGroupModal('${g.id}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 hover:bg-slate-50 min-h-[36px]">Manage</button>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="openGroupActivityModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200">Activity &amp; Files</button>
+              <button onclick="openReassignGroupModal('${g.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">Panel</button>
             </td>
           </tr>
         `;
       }).join('');
 
-      document.getElementById('groups-mobile-cards').innerHTML = groups.map(g => {
+      mobile.innerHTML = groups.map(g => {
         const sup = getLecturer(g.supervisorId);
         return `
           <div class="p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-mono text-xs font-bold text-white bg-navy-900 px-2 py-0.5 rounded">${g.id} • ${g.schoolId} • ${g.department}</span>
-              <button onclick="openReassignGroupModal('${g.id}')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white min-h-[36px]">Manage</button>
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-bu-blue">${g.id} • ${g.department}</span>
+              <div class="flex gap-1.5">
+                <button onclick="openGroupActivityModal('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-bu-blue border border-blue-200">Files</button>
+                <button onclick="openReassignGroupModal('${g.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">Panel</button>
+              </div>
             </div>
             <p class="text-xs font-semibold text-slate-900">${g.title}</p>
             <div class="space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
@@ -2039,7 +2149,7 @@
             </div>
             <div class="text-[11px] text-slate-600 flex items-center justify-between">
               <span><strong>Supervisor:</strong> ${sup ? sup.name : '—'}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${g.hasExternalExaminer ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}">${g.hasExternalExaminer ? 'External: ON' : 'External: OFF'}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">External: 20%</span>
             </div>
           </div>
         `;
@@ -2056,7 +2166,6 @@
       document.getElementById('reassign-sup').value = g.supervisorId;
       document.getElementById('reassign-a1').value = g.assessor1Id;
       document.getElementById('reassign-a2').value = g.assessor2Id;
-      document.getElementById('reassign-ext-toggle').checked = Boolean(g.hasExternalExaminer);
       document.getElementById('modal-reassign-group').classList.remove('hidden');
     }
 
@@ -2068,14 +2177,14 @@
       const a2 = document.getElementById('reassign-a2').value;
       if (new Set([sup, a1, a2]).size < 3) { showToast('Invalid Panel', 'Select 3 distinct lecturers.', 'warning'); return; }
       g.supervisorId = sup; g.assessor1Id = a1; g.assessor2Id = a2;
-      g.hasExternalExaminer = document.getElementById('reassign-ext-toggle').checked;
+      g.hasExternalExaminer = true;
       closeModal('modal-reassign-group');
       refreshAllViews();
       showToast('Panel Saved', `Updated ${g.id}.`);
     }
 
     // -----------------------------------------------------------------------
-    // 8. LECTURER & STUDENT PIN TABLES
+    // 7. LECTURER & STUDENT PIN TABLES
     // -----------------------------------------------------------------------
     function renderPinTable() {
       const q = (document.getElementById('pin-search-input').value || '').toLowerCase();
@@ -2089,7 +2198,7 @@
       document.getElementById('pin-table-body').innerHTML = lecs.map(l => {
         const rev = Boolean(state.revealedTimers[l.id]);
         const sel = state.selectedLecturerIds.has(l.id);
-        const mailto = buildPinMailtoUrl(l.email, l.name, 'Assessor', l.pinEscrow, 'BUSPP Assessor Login PIN');
+        const mailto = buildPinMailtoUrl(l.email, l.name, 'Internal Assessor', l.pinEscrow, 'BUSPP Internal Assessor Login PIN');
         return `
           <tr class="hover:bg-slate-50/70">
             <td class="py-3 pl-4 pr-2"><input type="checkbox" ${sel ? 'checked' : ''} onchange="toggleSelectLecturer('${l.id}')" class="rounded" /></td>
@@ -2111,7 +2220,7 @@
 
       document.getElementById('pin-mobile-cards').innerHTML = lecs.map(l => {
         const rev = Boolean(state.revealedTimers[l.id]);
-        const mailto = buildPinMailtoUrl(l.email, l.name, 'Assessor', l.pinEscrow, 'BUSPP Assessor Login PIN');
+        const mailto = buildPinMailtoUrl(l.email, l.name, 'Internal Assessor', l.pinEscrow, 'BUSPP Internal Assessor Login PIN');
         return `
           <div class="p-4 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
@@ -2173,7 +2282,7 @@
       l.pinHash = await hashPinWithSalt(pin, l.salt);
       l.status = document.getElementById('reset-modal-force-change').checked ? 'Reset Required' : 'Active';
       l.failedAttempts = 0; l.lockedUntil = 0;
-      queuePinEmail({ to: l.email, recipientName: l.name, role: 'Assessor', staffIdOrMatric: l.staffId, pin, reason: 'Coordinator PIN Reset', schoolId: l.schoolId });
+      queuePinEmail({ to: l.email, recipientName: l.name, role: 'Internal Assessor', staffIdOrMatric: l.staffId, pin, reason: 'Coordinator PIN Reset', schoolId: l.schoolId });
       await appendAuditLog({ action: 'COORDINATOR_PIN_RESET', target: l.staffId, beforeVal: 'Old', afterVal: `Status: ${l.status} (Emailed)` });
       closeModal('modal-pin-reset');
       refreshAllViews();
@@ -2187,7 +2296,7 @@
         l.pinEscrow = generateSixDigitPin();
         l.pinHash = await hashPinWithSalt(l.pinEscrow, l.salt);
         l.status = 'Reset Required';
-        queuePinEmail({ to: l.email, recipientName: l.name, role: 'Assessor', staffIdOrMatric: l.staffId, pin: l.pinEscrow, reason: 'Bulk PIN Reset', schoolId: l.schoolId });
+        queuePinEmail({ to: l.email, recipientName: l.name, role: 'Internal Assessor', staffIdOrMatric: l.staffId, pin: l.pinEscrow, reason: 'Bulk PIN Reset', schoolId: l.schoolId });
         c++;
       }
       state.selectedLecturerIds.clear();
@@ -2305,7 +2414,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 9. SCHEDULE, REGISTER & AUDIT
+    // 8. SCHEDULE, REGISTER & AUDIT
     // -----------------------------------------------------------------------
     function renderScheduleTab() {
       const groups = getFilteredGroups();
@@ -2381,35 +2490,226 @@
 
     function renderMasterRegister() {
       const groups = getFilteredGroups();
+      const pendingCount = groups.filter(g => !g.gradesReleased).length;
+      const bulkBtn = document.getElementById('btn-bulk-release-grades');
+      if (bulkBtn) {
+        bulkBtn.disabled = pendingCount === 0;
+        bulkBtn.textContent = pendingCount > 0 ? `Bulk Release Grades (${pendingCount})` : 'All Grades Released ✓';
+      }
       document.getElementById('register-table-body').innerHTML = groups.length
         ? groups.map(g => {
             const o = computeOverallGroupGrade(g);
-            const f = v => v !== null ? `<span class="font-mono font-bold">${v}%</span>` : `<span class="text-xs text-slate-400">—</span>`;
+            const fmt = (v, max) => v !== null ? `<span class="font-mono font-bold">${v}/${max}</span>` : `<span class="text-xs text-slate-400">—</span>`;
+            const released = Boolean(g.gradesReleased);
             return `
               <tr class="hover:bg-slate-50">
                 <td class="py-3 px-4 font-mono text-xs font-bold text-bu-blue">${g.id} <span class="text-slate-500">• ${g.department}</span></td>
                 <td class="py-3 px-4 text-xs">${g.members.map(m => m.name).join(', ')}</td>
-                <td class="py-3 px-4 text-center">${f(o.proposalScore)}</td>
-                <td class="py-3 px-4 text-center">${f(o.finalScore)}</td>
-                <td class="py-3 px-4 text-center">${o.hasExt ? f(o.externalScore) : '<span class="text-[11px] text-slate-400">N/A</span>'}</td>
+                <td class="py-3 px-4 text-center">${fmt(o.supervisorScore, 60)}</td>
+                <td class="py-3 px-4 text-center">${fmt(o.assessor40, 40)}</td>
+                <td class="py-3 px-4 text-center">${fmt(o.externalScore, 20)}</td>
                 <td class="py-3 px-4 text-center font-mono font-bold">${o.earned}%</td>
                 <td class="py-3 px-4 text-center font-extrabold">${o.letter}</td>
+                <td class="py-3 px-4 text-right">
+                  <button onclick="toggleGradeRelease('${g.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${released ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                    ${released ? 'Released ✓' : 'Release Grades'}
+                  </button>
+                </td>
               </tr>
             `;
           }).join('')
-        : `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">No groups recorded for ${getSession(state.activeSessionId).name}.</td></tr>`;
+        : `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">No groups recorded for ${getSession(state.activeSessionId).name}.</td></tr>`;
+    }
+
+    async function toggleGradeRelease(groupId) {
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g || !checkSchoolWritePermission(g.schoolId, `Release Grades ${groupId}`)) return;
+      g.gradesReleased = !g.gradesReleased;
+      await appendAuditLog({ action: 'GRADES_RELEASE_TOGGLED', target: g.id, beforeVal: g.gradesReleased ? 'Hidden' : 'Released', afterVal: g.gradesReleased ? 'Released' : 'Hidden' });
+      renderMasterRegister();
+      showToast(g.gradesReleased ? 'Grades Released' : 'Grades Held', `${g.id} grades are now ${g.gradesReleased ? 'visible to students (behind eye toggle)' : 'hidden pending manual review'}.`);
+    }
+
+    async function bulkReleaseGrades() {
+      const actor = getActiveActor();
+      const pending = getFilteredGroups().filter(g => !g.gradesReleased);
+      if (!pending.length) {
+        showToast('Nothing to Release', 'All visible groups already have released grades.');
+        return;
+      }
+      let releasedCount = 0;
+      let skippedCount = 0;
+      for (const g of pending) {
+        if (actor.role === 'Super Admin' || actor.schoolId === 'ALL' || actor.schoolId === g.schoolId) {
+          g.gradesReleased = true;
+          releasedCount++;
+        } else {
+          skippedCount++;
+        }
+      }
+      if (releasedCount === 0) {
+        showToast('Permission Denied', `No unreleased groups fall within your assigned school (${actor.schoolId}).`, 'warning');
+        return;
+      }
+      await appendAuditLog({
+        action: 'BULK_GRADES_RELEASED',
+        target: `${getSession(state.activeSessionId).name} (${state.selectedSchoolId})`,
+        beforeVal: `${releasedCount} pending`,
+        afterVal: `${releasedCount} released${skippedCount ? ` (${skippedCount} skipped)` : ''}`
+      });
+      renderMasterRegister();
+      renderAuditTable();
+      showToast(
+        'Bulk Release Complete',
+        `Released grades for ${releasedCount} group(s)${skippedCount ? ` (${skippedCount} outside your school scope skipped)` : ''}.`
+      );
+    }
+
+    function openGroupActivityModal(groupId) {
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g) return;
+      document.getElementById('activity-modal-title').textContent = `${g.id} — Activity, Writeup & Correspondence`;
+      const docs = (g.documents || []).length
+        ? g.documents.map(d => `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"><div><strong class="text-slate-900">📄 ${d.name}</strong><span class="block text-[11px] text-slate-500">By ${d.uploadedBy} • ${d.date} • ${d.size}</span></div>${d.dataUrl ? `<a href="${d.dataUrl}" download="${d.name}" class="px-2.5 py-1 rounded bg-bu-blue text-white font-semibold">Download</a>` : `<span class="text-[10px] text-slate-400 font-mono">Sample File</span>`}</div>`).join('')
+        : `<p class="text-xs text-slate-400">No documentation uploaded yet.</p>`;
+      const topics = (g.proposedTopics || []).length
+        ? g.proposedTopics.map(t => `<div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"><span>${t.text} <em class="text-slate-400">(${t.proposedBy})</em></span><span class="px-2 py-0.5 rounded font-semibold ${t.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${t.status}</span></div>`).join('')
+        : `<p class="text-xs text-slate-400">No proposed topics recorded.</p>`;
+      const msgs = (g.correspondence || []).length
+        ? g.correspondence.map(m => `<div class="p-2.5 rounded-lg ${m.role === 'Supervisor' ? 'bg-blue-50 border border-blue-200' : 'bg-slate-50 border border-slate-200'} text-xs"><div class="flex justify-between font-bold text-slate-800"><span>${m.sender} (${m.role})</span><span class="font-mono text-[10px] text-slate-500">${m.time}</span></div><p class="text-slate-700 mt-1">${m.text}</p></div>`).join('')
+        : `<p class="text-xs text-slate-400">No correspondence yet.</p>`;
+
+      document.getElementById('activity-modal-body').innerHTML = `
+        <div class="p-3 rounded-xl border ${g.defenseApproved ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-800'} text-xs font-semibold">
+          Defense Approval Status: ${g.defenseApproved ? '✓ Approved for Defense by Supervisor' : '⚠ Not Approved by Supervisor'}
+        </div>
+        <div class="space-y-2"><h4 class="text-xs font-bold uppercase text-slate-500">Current Official Topic</h4><p class="text-sm font-semibold text-slate-900">${g.title}</p></div>
+        <div class="space-y-2"><h4 class="text-xs font-bold uppercase text-slate-500">Uploaded Writeup / Documentation</h4>${docs}</div>
+        <div class="space-y-2"><h4 class="text-xs font-bold uppercase text-slate-500">Proposed Topics</h4>${topics}</div>
+        <div class="space-y-2"><h4 class="text-xs font-bold uppercase text-slate-500">Correspondence Log</h4>${msgs}</div>
+      `;
+      document.getElementById('modal-group-activity').classList.remove('hidden');
     }
 
     function exportMasterCSV() {
-      const header = 'GroupID,School,Department,ProposalDefense,FinalDefense,ExternalExaminer,WeightedTotal,Grade\n';
+      const header = 'GroupID,School,Department,Supervisor_60,InternalAssessor_40,ExternalExaminer_20,FinalGrade_100,Letter\n';
       const rows = getFilteredGroups().map(g => {
         const o = computeOverallGroupGrade(g);
-        return `${g.id},${g.schoolId},${g.department},${o.proposalScore ?? ''},${o.finalScore ?? ''},${o.hasExt ? (o.externalScore ?? '') : 'N/A'},${o.earned},${o.letter}`;
+        return `${g.id},${g.schoolId},${g.department},${o.supervisorScore ?? ''},${o.assessor40 ?? ''},${o.externalScore ?? ''},${o.earned},${o.letter}`;
       }).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([header + rows], { type: 'text/csv' }));
       a.download = 'BUSPP_Master_Score_Register.csv';
       a.click();
+    }
+
+    function exportMasterExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Unavailable', 'SheetJS failed to load. Try CSV export instead.', 'warning');
+        return;
+      }
+      const sessionName = getSession(state.activeSessionId).name;
+      const scopeLabel = state.selectedSchoolId === 'ALL' ? 'All University Schools' : getSchool(state.selectedSchoolId).name;
+      const headers = ['Group ID', 'School', 'Department', 'Students', 'Supervisor (60)', 'Internal Assessor (40)', 'External Examiner (20)', 'Final Grade (100%)', 'Letter Grade', 'Release Status'];
+      const dataRows = getFilteredGroups().map(g => {
+        const o = computeOverallGroupGrade(g);
+        return [
+          g.id,
+          g.schoolId,
+          g.department,
+          g.members.map(m => `${m.name} (${m.matric})`).join('; '),
+          o.supervisorScore ?? '',
+          o.assessor40 ?? '',
+          o.externalScore ?? '',
+          o.earned,
+          o.letter,
+          g.gradesReleased ? 'Released' : 'Pending'
+        ];
+      });
+      const sheetData = [
+        ['Babcock University Senior Project Portal (BUSPP) — Senate Score Register'],
+        [`Session: ${sessionName} | Scope: ${scopeLabel} | Exported: ${new Date().toLocaleString()}`],
+        [],
+        headers,
+        ...dataRows
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(sheetData);
+      ws['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 42 }, { wch: 16 }, { wch: 20 }, { wch: 20 }, { wch: 18 }, { wch: 14 }, { wch: 14 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Senate Register');
+      XLSX.writeFile(wb, `BUSPP_Senate_Score_Register_${sessionName.replace(/[^A-Za-z0-9]/g, '_')}.xlsx`);
+      showToast('Excel Exported', `Downloaded Senate Excel report for ${sessionName}.`);
+    }
+
+    function exportMasterPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Library Unavailable', 'PDF library failed to load. Opening print dialog instead.', 'warning');
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const sessionName = getSession(state.activeSessionId).name;
+      const scopeLabel = state.selectedSchoolId === 'ALL' ? 'All University Schools' : getSchool(state.selectedSchoolId).name;
+
+      doc.setFillColor(0, 59, 142);
+      doc.rect(0, 0, doc.internal.pageSize.getWidth(), 62, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text('BABCOCK UNIVERSITY — SENATE SCORE REGISTER (BUSPP)', 40, 28);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Session: ${sessionName}   |   Scope: ${scopeLabel}   |   Generated: ${new Date().toLocaleString()}`, 40, 47);
+
+      const body = getFilteredGroups().map(g => {
+        const o = computeOverallGroupGrade(g);
+        return [
+          `${g.id}\n(${g.schoolId} • ${g.department})`,
+          g.members.map(m => `${m.name} (${m.matric})`).join('\n'),
+          o.supervisorScore !== null ? `${o.supervisorScore}/60` : '—',
+          o.assessor40 !== null ? `${o.assessor40}/40` : '—',
+          o.externalScore !== null ? `${o.externalScore}/20` : '—',
+          `${o.earned}%`,
+          o.letter,
+          g.gradesReleased ? 'Released' : 'Pending'
+        ];
+      });
+
+      doc.autoTable({
+        startY: 78,
+        head: [['Group • Dept', 'Students', 'Supervisor (60)', 'Assessor (40)', 'External (20)', 'Total (100%)', 'Grade', 'Status']],
+        body,
+        theme: 'grid',
+        headStyles: { fillColor: [10, 25, 49], textColor: [255, 255, 255], fontSize: 9 },
+        bodyStyles: { fontSize: 8.5, cellPadding: 6 },
+        columnStyles: {
+          0: { cellWidth: 95 },
+          1: { cellWidth: 215 },
+          2: { halign: 'center' },
+          3: { halign: 'center' },
+          4: { halign: 'center' },
+          5: { halign: 'center', fontStyle: 'bold' },
+          6: { halign: 'center', fontStyle: 'bold' },
+          7: { halign: 'center' }
+        },
+        margin: { left: 40, right: 40 }
+      });
+
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(100);
+        doc.text(
+          `Supervisor (60) + Internal Assessor (40) = 80%  |  Mandatory External Examiner (20) = 20%   •   Page ${i} of ${pageCount}`,
+          40,
+          doc.internal.pageSize.getHeight() - 20
+        );
+      }
+
+      doc.save(`BUSPP_Senate_Score_Register_${sessionName.replace(/[^A-Za-z0-9]/g, '_')}.pdf`);
+      showToast('PDF Exported', `Downloaded Senate PDF report for ${sessionName}.`);
     }
 
     function renderAuditTable() {
@@ -2437,131 +2737,311 @@
     }
 
     // -----------------------------------------------------------------------
-    // 10. ASSESSOR & STUDENT PORTALS
+    // 9. SUPERVISOR, INTERNAL ASSESSOR, EXTERNAL EXAMINER & STUDENT PORTALS
     // -----------------------------------------------------------------------
-    async function handleForcePinUpdate(e) {
+    function renderSupervisorGroups() {
+      const supId = state.loggedInSupervisorId;
+      const myGroups = state.groups.filter(g => g.supervisorId === supId);
+      const container = document.getElementById('supervisor-groups-list');
+      if (!container) return;
+      if (!myGroups.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No groups are currently assigned to you as Supervisor.</div>`;
+        return;
+      }
+      container.innerHTML = myGroups.map(g => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="font-mono text-xs font-bold bg-navy-900 text-white px-2 py-0.5 rounded">${g.id} • ${g.department}</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">${g.title}</h3>
+              <p class="text-xs text-slate-500">Students: ${g.members.map(m => `${m.name} (${m.matric})`).join(', ')}</p>
+            </div>
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer shrink-0 ${g.defenseApproved ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-300 text-slate-700'}">
+              <input type="checkbox" ${g.defenseApproved ? 'checked' : ''} onchange="toggleDefenseApproval('${g.id}', this.checked)" class="rounded w-4 h-4" />
+              <span class="text-xs font-bold">${g.defenseApproved ? 'Approved for Defense' : 'Approve for Defense'}</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Proposed Topics</h4>
+              ${(g.proposedTopics || []).length
+                ? g.proposedTopics.map(t => `
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                      <div><p class="font-medium text-slate-800">${t.text}</p><span class="text-[10px] text-slate-500">By ${t.proposedBy} • ${t.date}</span></div>
+                      ${t.status === 'Approved'
+                        ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold shrink-0">Approved</span>`
+                        : `<button onclick="approveProposedTopic('${g.id}', '${t.id}')" class="px-2.5 py-1 rounded bg-bu-blue text-white font-semibold shrink-0">Approve</button>`}
+                    </div>
+                  `).join('')
+                : `<p class="text-xs text-slate-400">No topics proposed yet.</p>`}
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Uploaded Writeup / Documentation</h4>
+              ${(g.documents || []).length
+                ? g.documents.map(d => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"><div><strong>📄 ${d.name}</strong><span class="block text-[10px] text-slate-500">${d.uploadedBy} • ${d.date}</span></div>${d.dataUrl ? `<a href="${d.dataUrl}" download="${d.name}" class="text-bu-blue font-semibold">Download</a>` : `<span class="text-[10px] text-slate-400">Sample</span>`}</div>`).join('')
+                : `<p class="text-xs text-slate-400">No writeup uploaded yet.</p>`}
+            </div>
+          </div>
+
+          <form onsubmit="submitSupervisorProjectScore(event, '${g.id}')" class="border-t border-slate-100 pt-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Supervisor Project Scoring (60 Marks)</h4>
+              <span class="text-xs font-mono font-extrabold text-navy-900 bg-slate-100 px-2.5 py-0.5 rounded border border-slate-200">Total: <span class="sup-total-val">${g.supervisorScore ? g.supervisorScore.total : 0}</span>/60</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <label class="text-[10px] font-semibold text-slate-600">Introduction (10)<input name="intro" oninput="updateSupervisorRubricTotal(this, 10)" type="number" min="0" max="10" value="${g.supervisorScore ? g.supervisorScore.intro : ''}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+              <label class="text-[10px] font-semibold text-slate-600">Literature Review (10)<input name="lit" oninput="updateSupervisorRubricTotal(this, 10)" type="number" min="0" max="10" value="${g.supervisorScore ? g.supervisorScore.lit : ''}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+              <label class="text-[10px] font-semibold text-slate-600">Methodology (20)<input name="meth" oninput="updateSupervisorRubricTotal(this, 20)" type="number" min="0" max="20" value="${g.supervisorScore ? g.supervisorScore.meth : ''}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+              <label class="text-[10px] font-semibold text-slate-600">Implementation (10)<input name="impl" oninput="updateSupervisorRubricTotal(this, 10)" type="number" min="0" max="10" value="${g.supervisorScore ? g.supervisorScore.impl : ''}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+              <label class="text-[10px] font-semibold text-slate-600">Conclusion (10)<input name="conc" oninput="updateSupervisorRubricTotal(this, 10)" type="number" min="0" max="10" value="${g.supervisorScore ? g.supervisorScore.conc : ''}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+            </div>
+            <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-bu-blue text-white hover:bg-blue-700 min-h-[38px]">Save Project Score (60)</button>
+          </form>
+
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Correspondence &amp; Progress Tracking</h4>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto">
+              ${(g.correspondence || []).map(m => `<div class="p-2.5 rounded-lg text-xs ${m.role === 'Supervisor' ? 'bg-blue-50 border border-blue-200' : 'bg-slate-50 border border-slate-200'}"><div class="flex justify-between font-bold"><span>${m.sender} (${m.role})</span><span class="font-mono text-[10px] text-slate-500">${m.time}</span></div><p class="mt-0.5 text-slate-700">${m.text}</p></div>`).join('') || `<p class="text-xs text-slate-400">No messages yet.</p>`}
+            </div>
+            <form onsubmit="sendCorrespondence(event, '${g.id}', 'Supervisor')" class="flex gap-2">
+              <input name="message" type="text" required placeholder="Write feedback or progress note..." class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl min-h-[40px]" />
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white min-h-[40px]">Send</button>
+            </form>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleDefenseApproval(groupId, approved) {
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g) return;
+      g.defenseApproved = Boolean(approved);
+      await appendAuditLog({ action: 'DEFENSE_APPROVAL_UPDATED', target: g.id, beforeVal: g.defenseApproved ? 'Not Approved' : 'Approved', afterVal: g.defenseApproved ? 'Approved' : 'Not Approved' });
+      renderSupervisorGroups();
+      showToast(g.defenseApproved ? 'Approved for Defense' : 'Approval Removed', `${g.id} defense status updated.`);
+    }
+
+    async function approveProposedTopic(groupId, topicId) {
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g || !g.proposedTopics) return;
+      const chosen = g.proposedTopics.find(t => t.id === topicId);
+      if (!chosen) return;
+      g.proposedTopics.forEach(t => t.status = t.id === topicId ? 'Approved' : 'Pending');
+      g.title = chosen.text;
+      await appendAuditLog({ action: 'TOPIC_APPROVED', target: g.id, beforeVal: 'Proposed', afterVal: chosen.text });
+      renderSupervisorGroups();
+      showToast('Topic Approved', `Official topic for ${g.id} updated.`);
+    }
+
+    function sendCorrespondence(e, groupId, role) {
       e.preventDefault();
-      const p1 = document.getElementById('new-personal-pin').value.trim();
-      const p2 = document.getElementById('confirm-personal-pin').value.trim();
-      if (p1 !== p2) { document.getElementById('force-change-error').textContent = 'PINs do not match.'; document.getElementById('force-change-error').classList.remove('hidden'); return; }
-      const l = getLecturer(state.pendingForceChangeId);
-      l.pinEscrow = p1; l.pinHash = await hashPinWithSalt(p1, l.salt); l.status = 'Active';
-      state.loggedInAssessorId = l.id;
-      document.getElementById('assessor-force-change-screen').classList.add('hidden');
-      document.getElementById('assessor-workspace').classList.remove('hidden');
-      document.getElementById('assessor-welcome-name').textContent = l.name;
-      document.getElementById('assessor-welcome-spec').textContent = `${l.staffId} • ${l.department}`;
-      renderAssessorGroups();
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g) return;
+      const text = sanitizeText(e.target.message.value, 400);
+      if (!text) return;
+      if (!g.correspondence) g.correspondence = [];
+      let sender = role;
+      if (role === 'Supervisor') {
+        const l = getLecturer(state.loggedInSupervisorId);
+        sender = l ? l.name : 'Supervisor';
+      } else if (role === 'Student') {
+        const rec = findStudentRecord(state.loggedInStudentMatric);
+        sender = rec ? rec.student.name : 'Student';
+      }
+      g.correspondence.push({ id: 'MSG-' + Date.now(), sender, role, text, time: new Date().toISOString().replace('T', ' ').slice(0, 16) });
+      e.target.reset();
+      if (role === 'Supervisor') renderSupervisorGroups();
+      else renderStudentPortal(state.loggedInStudentMatric);
+      showToast('Message Sent', 'Recorded in group correspondence.');
+    }
+
+    function renderExternalGroups() {
+      const container = document.getElementById('external-groups-list');
+      if (!container) return;
+      const groups = state.groups.filter(g => (g.sessionId || 'SES-2025-2026') === state.activeSessionId);
+      if (!groups.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">No project groups found for the active session.</div>`;
+        return;
+      }
+      container.innerHTML = groups.map(g => {
+        const er = g.externalRubric || { abstract: '', lit: '', meth: '', impl: '', result: '', total: 0 };
+        return `
+          <div class="bg-white rounded-xl border border-amber-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs font-bold bg-navy-900 text-white px-2 py-0.5 rounded">${g.id} • ${g.department}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${g.defenseApproved ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">
+                  ${g.defenseApproved ? '✓ Approved by Supervisor' : '⚠ Not Approved by Supervisor'}
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Mandatory • 20% of Final Grade</span>
+              </div>
+              <button type="button" onclick="openGroupActivityModal('${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200">View Uploaded Writeup</button>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">${g.title}</p>
+              <p class="text-xs text-slate-500 mt-0.5">Students: ${g.members.map(m => `${m.name} (${m.matric})`).join(', ')}</p>
+            </div>
+            <form onsubmit="submitExternalGrade(event, '${g.id}')" class="p-3.5 rounded-xl bg-amber-50/40 border border-amber-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-900">External Assessor Project Rubric (20 Marks)</span>
+                <span class="text-xs font-mono font-extrabold text-navy-900 bg-white px-2.5 py-0.5 rounded border border-amber-300">Total: <span class="ext-total-val">${er.total || 0}</span>/20</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <label class="text-[10px] font-semibold text-slate-700">Abstract (4)<input name="abstract" oninput="updateExternalRubricTotal(this, 4)" type="number" min="0" max="4" value="${er.abstract}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-700">Literature Review (4)<input name="lit" oninput="updateExternalRubricTotal(this, 4)" type="number" min="0" max="4" value="${er.lit}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-700">Methodology (4)<input name="meth" oninput="updateExternalRubricTotal(this, 4)" type="number" min="0" max="4" value="${er.meth}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-700">Implementation (4)<input name="impl" oninput="updateExternalRubricTotal(this, 4)" type="number" min="0" max="4" value="${er.impl}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-700">Result &amp; Conclusion (4)<input name="result" oninput="updateExternalRubricTotal(this, 4)" type="number" min="0" max="4" value="${er.result}" class="w-full p-2 text-center font-mono font-bold border border-slate-300 rounded-lg mt-0.5 bg-white" /></label>
+              </div>
+              <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 min-h-[38px]">Save External Score (20)</button>
+            </form>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderAssessorGroups() {
       const lecId = state.loggedInAssessorId;
       const mode = document.getElementById('assessor-stage-filter').value;
       const assigned = state.groups.filter(g => (g.supervisorId === lecId || g.assessor1Id === lecId || g.assessor2Id === lecId));
-      if (mode === 'External') {
-        document.getElementById('assessor-groups-list').innerHTML = assigned.map(g => `
-          <div class="bg-white rounded-xl border border-amber-200 shadow-sm p-4 space-y-3">
-            <div class="flex items-center justify-between"><span class="font-mono text-xs font-bold bg-navy-900 text-white px-2 py-0.5 rounded">${g.id} • ${g.department}</span><span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">External Examiner</span></div>
-            <p class="text-sm font-bold text-slate-900">${g.title}</p>
-            <form onsubmit="submitExternalGrade(event, '${g.id}')" class="space-y-3">
-              <label class="flex items-center gap-2 text-xs text-slate-700"><input name="enabled" type="checkbox" ${g.hasExternalExaminer ? 'checked' : ''} class="rounded" /> Enable External Examiner (20% weight)</label>
-              <input name="score" type="number" min="0" max="100" value="${g.externalExaminerScore ?? ''}" placeholder="External score (0–100)" class="w-full p-2.5 text-sm font-mono font-bold border rounded-xl min-h-[44px]" />
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-amber-600 text-white min-h-[44px]">Save External Score</button>
-            </form>
-          </div>
-        `).join('');
+      const container = document.getElementById('assessor-groups-list');
+      if (!container) return;
+      if (!assigned.length) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500 md:col-span-2">No groups are currently assigned to you for internal defense assessment.</div>`;
         return;
       }
-      document.getElementById('assessor-groups-list').innerHTML = assigned.map(g => {
-        const sc = (g.scores[mode] && g.scores[mode][lecId]) || { pres: 16, tech: 32, doc: 16, qa: 16, total: 80 };
-        return `
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-            <div class="flex items-center justify-between"><span class="font-mono text-xs font-bold bg-navy-900 text-white px-2 py-0.5 rounded">${g.id} • ${g.department}</span><span class="text-xs font-semibold text-bu-blue bg-blue-50 px-2 py-0.5 rounded">${g.supervisorId === lecId ? 'Supervisor' : 'Internal Assessor'}</span></div>
-            <p class="text-sm font-bold text-slate-900">${g.title}</p>
-            <form onsubmit="submitRubricGrade(event, '${g.id}', '${mode}')" class="space-y-3">
-              <div class="grid grid-cols-4 gap-2">
-                <label class="text-[10px] font-semibold">Pres (20)<input name="pres" type="number" min="0" max="20" value="${sc.pres}" class="w-full p-2 text-center font-mono font-bold border rounded-lg mt-0.5 min-h-[40px]" /></label>
-                <label class="text-[10px] font-semibold">Tech (40)<input name="tech" type="number" min="0" max="40" value="${sc.tech}" class="w-full p-2 text-center font-mono font-bold border rounded-lg mt-0.5 min-h-[40px]" /></label>
-                <label class="text-[10px] font-semibold">Doc (20)<input name="doc" type="number" min="0" max="20" value="${sc.doc}" class="w-full p-2 text-center font-mono font-bold border rounded-lg mt-0.5 min-h-[40px]" /></label>
-                <label class="text-[10px] font-semibold">Q&amp;A (20)<input name="qa" type="number" min="0" max="20" value="${sc.qa}" class="w-full p-2 text-center font-mono font-bold border rounded-lg mt-0.5 min-h-[40px]" /></label>
+
+      container.innerHTML = assigned.map(g => {
+        const studentForms = g.members.map(m => {
+          const sc = (g.scores[mode] && g.scores[mode][m.matric] && g.scores[mode][m.matric][lecId]) || { dressing: 0, spoken: 0, pres: 0, tech: 0, understanding: 0, qa: 0, total: 0 };
+          return `
+            <form onsubmit="submitStudentRubricGrade(event, '${g.id}', '${m.matric}', '${mode}')" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900">${m.name} <span class="font-mono text-bu-blue">(${m.matric})</span></span>
+                <span class="text-xs font-mono font-extrabold text-navy-900 bg-white px-2 py-0.5 rounded border border-slate-200">Total: <span class="rubric-total-val">${sc.total}</span>/40</span>
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-bu-blue text-white min-h-[44px]">Save ${mode} Defense Score</button>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                <label class="text-[10px] font-semibold text-slate-600">Dressing (5)<input name="dressing" oninput="updateRubricRowTotal(this, 5)" type="number" min="0" max="5" value="${sc.dressing}" class="w-full p-1.5 text-center font-mono font-bold border rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-600">Spoken Eng (5)<input name="spoken" oninput="updateRubricRowTotal(this, 5)" type="number" min="0" max="5" value="${sc.spoken}" class="w-full p-1.5 text-center font-mono font-bold border rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-600">Presentation (5)<input name="pres" oninput="updateRubricRowTotal(this, 5)" type="number" min="0" max="5" value="${sc.pres}" class="w-full p-1.5 text-center font-mono font-bold border rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-600">Tech Content (10)<input name="tech" oninput="updateRubricRowTotal(this, 10)" type="number" min="0" max="10" value="${sc.tech}" class="w-full p-1.5 text-center font-mono font-bold border rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-600">Understand (10)<input name="understanding" oninput="updateRubricRowTotal(this, 10)" type="number" min="0" max="10" value="${sc.understanding}" class="w-full p-1.5 text-center font-mono font-bold border rounded-lg mt-0.5 bg-white" /></label>
+                <label class="text-[10px] font-semibold text-slate-600">Questions (5)<input name="qa" oninput="updateRubricRowTotal(this, 5)" type="number" min="0" max="5" value="${sc.qa}" class="w-full p-1.5 text-center font-mono font-bold border rounded-lg mt-0.5 bg-white" /></label>
+              </div>
+              <button type="submit" class="w-full py-2 rounded-lg text-xs font-semibold bg-bu-blue text-white hover:bg-blue-700 min-h-[36px]">Save ${mode} Score for ${m.name.split(' ')[0]}</button>
             </form>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3 md:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs font-bold bg-navy-900 text-white px-2 py-0.5 rounded">${g.id} • ${g.department}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${g.defenseApproved ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-700 border border-rose-200'}">
+                  ${g.defenseApproved ? '✓ Approved by Supervisor' : '⚠ Not Approved by Supervisor'}
+                </span>
+              </div>
+              <button type="button" onclick="openGroupActivityModal('${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-bu-blue border border-blue-200">View Uploaded Writeup</button>
+            </div>
+            <p class="text-sm font-bold text-slate-900">${g.title}</p>
+            <div class="space-y-2.5">${studentForms}</div>
           </div>
         `;
       }).join('');
     }
-    async function submitRubricGrade(e, groupId, stage) {
-      e.preventDefault();
-      const f = e.target;
-      const total = Number(f.pres.value) + Number(f.tech.value) + Number(f.doc.value) + Number(f.qa.value);
-      const g = state.groups.find(i => i.id === groupId);
-      if (!g.scores[stage]) g.scores[stage] = {};
-      g.scores[stage][state.loggedInAssessorId] = { pres: Number(f.pres.value), tech: Number(f.tech.value), doc: Number(f.doc.value), qa: Number(f.qa.value), total };
-      await appendAuditLog({ action: 'SCORE_SUBMITTED', target: `${groupId} (${stage})`, beforeVal: 'Updated', afterVal: `${total}/100` });
-      showToast('Score Saved', `${groupId} ${stage} Defense: ${total}/100.`);
-    }
-    async function submitExternalGrade(e, groupId) {
-      e.preventDefault();
-      const f = e.target;
-      const g = state.groups.find(i => i.id === groupId);
-      g.hasExternalExaminer = f.enabled.checked;
-      g.externalExaminerScore = f.score.value !== '' ? Number(f.score.value) : null;
-      showToast('External Score Saved', `${groupId} updated.`);
+
+    function updateRubricRowTotal(inputEl, maxVal) {
+      if (typeof maxVal === 'number') clampRubricInput(inputEl, maxVal);
+      const form = inputEl.closest('form');
+      if (!form) return;
+      const sum = ['dressing', 'spoken', 'pres', 'tech', 'understanding', 'qa']
+        .reduce((acc, k) => acc + (Number(form[k]?.value) || 0), 0);
+      const out = form.querySelector('.rubric-total-val');
+      if (out) out.textContent = Math.min(40, sum);
     }
 
-    async function handleStudentForcePinUpdate(e) {
+    async function submitStudentRubricGrade(e, groupId, matric, stage) {
       e.preventDefault();
-      const p1 = document.getElementById('stu-new-personal-pin').value.trim();
-      const p2 = document.getElementById('stu-confirm-personal-pin').value.trim();
-      if (p1 !== p2 || !/^\d{6}$/.test(p1)) {
-        document.getElementById('stu-force-change-error').textContent = 'PINs must match and be 6 digits.';
-        document.getElementById('stu-force-change-error').classList.remove('hidden');
-        return;
-      }
-      const record = findStudentRecord(state.pendingStudentForceChangeMatric);
-      if (!record) return;
-      const { student } = record;
-      student.salt = 'st' + Math.random().toString(36).slice(2, 6);
-      student.pinEscrow = p1;
-      student.pinHash = await hashPinWithSalt(p1, student.salt);
-      student.status = 'Active';
-      state.loggedInStudentMatric = student.matric;
-      document.getElementById('student-force-change-screen').classList.add('hidden');
-      document.getElementById('student-workspace').classList.remove('hidden');
-      renderStudentPortal(student.matric);
+      const f = e.target;
+      const dressing = Math.min(5, Math.max(0, Number(f.dressing.value) || 0));
+      const spoken = Math.min(5, Math.max(0, Number(f.spoken.value) || 0));
+      const pres = Math.min(5, Math.max(0, Number(f.pres.value) || 0));
+      const tech = Math.min(10, Math.max(0, Number(f.tech.value) || 0));
+      const understanding = Math.min(10, Math.max(0, Number(f.understanding.value) || 0));
+      const qa = Math.min(5, Math.max(0, Number(f.qa.value) || 0));
+      const total = dressing + spoken + pres + tech + understanding + qa;
+      const g = state.groups.find(i => i.id === groupId);
+      if (!g.scores[stage]) g.scores[stage] = {};
+      if (!g.scores[stage][matric]) g.scores[stage][matric] = {};
+      g.scores[stage][matric][state.loggedInAssessorId] = { dressing, spoken, pres, tech, understanding, qa, total };
+      await appendAuditLog({ action: 'STUDENT_SCORE_SUBMITTED', target: `${groupId} / ${matric} (${stage})`, beforeVal: 'Updated', afterVal: `${total}/40` });
+      showToast('Score Saved', `${matric} (${stage} Defense): ${total}/40.`);
+    }
+
+    function toggleStudentGradeVisibility() {
+      state.studentGradeVisible = !state.studentGradeVisible;
+      renderStudentPortal(state.loggedInStudentMatric);
     }
 
     function openStudentSettingsModal() {
       const record = findStudentRecord(state.loggedInStudentMatric);
       if (!record) return;
-      document.getElementById('stu-edit-email').value = record.student.email || '';
-      document.getElementById('stu-edit-phone').value = record.student.phone || '';
-      document.getElementById('modal-stu-settings').classList.remove('hidden');
+      const { student, group } = record;
+      document.getElementById('stu-settings-name').textContent = student.name;
+      document.getElementById('stu-settings-meta').textContent = `${student.matric} • ${group.id} • ${student.dept}`;
+      document.getElementById('stu-settings-phone').value = student.phone || '';
+      document.getElementById('stu-settings-new-pin').value = '';
+      document.getElementById('modal-student-settings').classList.remove('hidden');
     }
-    async function handleUpdateStudentContact(e) {
+
+    async function handleStudentSelfPinUpdate(e) {
       e.preventDefault();
       const record = findStudentRecord(state.loggedInStudentMatric);
       if (!record) return;
-      record.student.email = sanitizeText(document.getElementById('stu-edit-email').value, 120);
-      record.student.phone = sanitizePhone(document.getElementById('stu-edit-phone').value);
-      closeModal('modal-stu-settings');
-      renderStudentPortal(record.student.matric);
-      showToast('Contacts Updated', 'Saved successfully.');
+      const { student } = record;
+      const phone = sanitizePhone(document.getElementById('stu-settings-phone').value);
+      const newPin = document.getElementById('stu-settings-new-pin').value.trim();
+
+      if (phone) student.phone = phone;
+      if (newPin) {
+        if (!/^\d{6}$/.test(newPin)) {
+          showToast('Invalid PIN', 'New PIN must be exactly 6 digits.', 'warning');
+          return;
+        }
+        student.salt = 'st' + Math.random().toString(36).slice(2, 6);
+        student.pinEscrow = newPin;
+        student.pinHash = await hashPinWithSalt(newPin, student.salt);
+        student.status = 'Active';
+        await appendAuditLog({ action: 'STUDENT_SELF_PIN_CHANGED', target: student.matric, beforeVal: 'Old PIN', afterVal: 'Updated by Student' });
+      }
+      closeModal('modal-student-settings');
+      renderStudentPortal(student.matric);
+      showToast('Settings Saved', newPin ? 'Your mobile number and 6-digit PIN have been updated.' : 'Your mobile number has been updated.');
     }
-    async function handleStudentSelfPinChange(e) {
-      e.preventDefault();
-      const record = findStudentRecord(state.loggedInStudentMatric);
-      if (!record) return;
-      const curr = document.getElementById('stu-self-curr-pin').value.trim();
-      const n1 = document.getElementById('stu-self-new-pin').value.trim();
-      const n2 = document.getElementById('stu-self-confirm-pin').value.trim();
-      if (await hashPinWithSalt(curr, record.student.salt) !== record.student.pinHash) { showToast('Incorrect PIN', 'Current PIN does not match.', 'warning'); return; }
-      if (n1 !== n2 || !/^\d{6}$/.test(n1)) { showToast('Invalid PIN', 'Must match and be 6 digits.', 'warning'); return; }
-      record.student.pinEscrow = n1;
-      record.student.pinHash = await hashPinWithSalt(n1, record.student.salt);
-      closeModal('modal-stu-settings');
-      showToast('PIN Changed', 'Your PIN has been updated.');
+
+    function handleStudentDocUpload(event, groupId) {
+      const file = event.target.files[0];
+      const g = state.groups.find(i => i.id === groupId);
+      const rec = findStudentRecord(state.loggedInStudentMatric);
+      if (!file || !g || !rec) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!g.documents) g.documents = [];
+        g.documents.unshift({
+          id: 'DOC-' + Date.now(),
+          name: sanitizeText(file.name, 100),
+          size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          uploadedBy: rec.student.name,
+          date: new Date().toISOString().slice(0, 10),
+          dataUrl: e.target.result
+        });
+        renderStudentPortal(state.loggedInStudentMatric);
+        showToast('Writeup Uploaded', `${file.name} is now visible to Supervisor, Coordinator, Internal & External Examiners.`);
+      };
+      reader.readAsDataURL(file);
     }
 
     function renderStudentPortal(matric) {
@@ -2572,7 +3052,9 @@
       const school = getSchool(group.schoolId);
       const supervisor = getLecturer(group.supervisorId);
       const groupmates = group.members.filter(m => m.matric !== student.matric);
-      const overall = computeOverallGroupGrade(group);
+      const overall = computeOverallGroupGrade(group, student.matric);
+      const released = Boolean(group.gradesReleased);
+      const showGrade = released && state.studentGradeVisible;
 
       const schedulesHtml = ['Proposal', 'Final'].map(stage => {
         const sch = state.schedules.find(s => s.groupId === group.id && s.stage === stage);
@@ -2591,7 +3073,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/20">${student.matric}</span>
                 <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-300/30">${group.id}</span>
-                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">${student.dept} Dept Only</span>
+                <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg ${group.defenseApproved ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-200 border border-rose-400/30'}">${group.defenseApproved ? '✓ Defense Approved' : 'Defense Not Approved'}</span>
               </div>
               <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">${student.name}</h1>
               <p class="text-xs sm:text-sm text-blue-200">${school.name} • ${getDeptLabel(student.dept)}</p>
@@ -2600,15 +3082,17 @@
             <div class="flex flex-col sm:items-end gap-2.5">
               <div class="flex items-center gap-2">
                 <button onclick="openStudentSettingsModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white min-h-[40px]">Settings / PIN</button>
-                <button onclick="globalSignOut()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/25 text-white min-h-[40px]">Sign Out</button>
               </div>
-              <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 text-center sm:min-w-[155px]">
-                <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">${overall.isFinalized ? 'Final Grade' : 'Provisional Grade'}</span>
-                <div class="flex items-baseline justify-center gap-1.5 mt-0.5">
-                  <span class="text-3xl font-extrabold text-amber-300">${overall.letter}</span>
-                  <span class="text-sm font-mono text-blue-100">${overall.earned}%</span>
+              <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 text-center sm:min-w-[175px]">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="text-[10px] uppercase tracking-wider text-blue-200 font-semibold">${released ? (overall.isFinalized ? 'Final Grade' : 'Provisional') : 'Pending Review'}</span>
+                  ${released ? `<button onclick="toggleStudentGradeVisibility()" title="Show/Hide Grade" class="p-1 rounded bg-white/15 hover:bg-white/25 text-white text-xs">${showGrade ? '🙈' : '👁'}</button>` : ''}
                 </div>
-                <span class="inline-flex mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/25 text-emerald-300">${overall.standing}</span>
+                <div class="flex items-baseline justify-center gap-1.5 mt-1">
+                  <span class="text-3xl font-extrabold text-amber-300">${!released ? '—' : (showGrade ? overall.letter : '•')}</span>
+                  <span class="text-sm font-mono text-blue-100">${!released ? 'Held' : (showGrade ? `${overall.earned}%` : '••%')}</span>
+                </div>
+                <span class="inline-flex mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-blue-100">${!released ? 'Awaiting Release' : (showGrade ? overall.standing : 'Click Eye to View')}</span>
               </div>
             </div>
           </div>
@@ -2618,12 +3102,43 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">Assigned Supervisor</h3>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div><p class="font-bold text-base text-slate-900">${supervisor ? supervisor.name : 'Pending'}</p><p class="text-xs text-slate-600">${supervisor ? supervisor.officeHours : ''}</p></div>
-            ${supervisor ? `<a href="mailto:${supervisor.email}" class="px-4 py-2.5 rounded-xl bg-bu-blue text-white text-xs font-semibold min-h-[44px] flex items-center">${supervisor.email}</a>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Project Writeup / Documentation</h3>
+            <p class="text-xs text-slate-500">Upload your PDF/DOCX draft. Visible to your Supervisor, Coordinator, Super Admin, Internal &amp; External Examiners.</p>
+            <input type="file" accept=".pdf,.doc,.docx,.txt" onchange="handleStudentDocUpload(event, '${group.id}')" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-bu-blue file:text-white cursor-pointer" />
+            <div class="space-y-1.5">
+              ${(group.documents || []).map(d => `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between"><span><strong>📄 ${d.name}</strong> <span class="text-slate-400">(${d.size})</span></span><span class="font-mono text-[10px] text-slate-500">${d.date}</span></div>`).join('') || `<p class="text-xs text-slate-400">No files uploaded yet.</p>`}
+            </div>
           </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Propose Project Topic</h3>
+            <form onsubmit="proposeStudentTopic(event, '${group.id}')" class="flex gap-2">
+              <input name="topic" type="text" required placeholder="Enter proposed project topic..." class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl min-h-[40px]" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white min-h-[40px]">Submit</button>
+            </form>
+            <div class="space-y-1.5 max-h-32 overflow-y-auto">
+              ${(group.proposedTopics || []).map(t => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between gap-2"><span>${t.text}</span><span class="px-2 py-0.5 rounded font-semibold shrink-0 ${t.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${t.status}</span></div>`).join('') || `<p class="text-xs text-slate-400">No topics proposed yet.</p>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Supervisor Correspondence</h3>
+              <p class="text-xs text-slate-500">Assigned: <strong>${supervisor ? supervisor.name : 'Pending'}</strong> ${supervisor ? `• ${supervisor.officeHours}` : ''}</p>
+            </div>
+            ${supervisor ? `<a href="mailto:${supervisor.email}" class="px-3.5 py-2 rounded-xl bg-bu-blue text-white text-xs font-semibold min-h-[38px] flex items-center">${supervisor.email}</a>` : ''}
+          </div>
+          <div class="space-y-1.5 max-h-40 overflow-y-auto">
+            ${(group.correspondence || []).map(m => `<div class="p-2.5 rounded-lg text-xs ${m.role === 'Supervisor' ? 'bg-blue-50 border border-blue-200' : 'bg-slate-50 border border-slate-200'}"><div class="flex justify-between font-bold"><span>${m.sender} (${m.role})</span><span class="font-mono text-[10px] text-slate-500">${m.time}</span></div><p class="mt-0.5 text-slate-700">${m.text}</p></div>`).join('') || `<p class="text-xs text-slate-400">No messages yet.</p>`}
+          </div>
+          <form onsubmit="sendCorrespondence(event, '${group.id}', 'Student')" class="flex gap-2">
+            <input name="message" type="text" required placeholder="Message your supervisor..." class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl min-h-[40px]" />
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-bu-blue text-white min-h-[40px]">Send</button>
+          </form>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
@@ -2650,7 +3165,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 11. MODALS & BOOTSTRAP
+    // 10. MODALS & BOOTSTRAP
     // -----------------------------------------------------------------------
     function openAddSchoolModal() { document.getElementById('modal-add-school').classList.remove('hidden'); }
     async function handleAddSchool(e) {
@@ -2686,7 +3201,7 @@
       if (!name || !staffId || !/^\d{6}$/.test(pin) || !department) return;
       const salt = 's' + Math.random().toString(36).slice(2, 6);
       state.lecturers.push({ id: 'LEC-' + String(state.lecturers.length + 1).padStart(2, '0'), schoolId, staffId, name, email, officeHours: 'By appointment', department, salt, pinEscrow: pin, pinHash: await hashPinWithSalt(pin, salt), status: 'Reset Required', failedAttempts: 0, lockedUntil: 0 });
-      queuePinEmail({ to: email, recipientName: name, role: 'Assessor', staffIdOrMatric: staffId, pin, reason: 'New Assessor Account PIN', schoolId });
+      queuePinEmail({ to: email, recipientName: name, role: 'Internal Assessor', staffIdOrMatric: staffId, pin, reason: 'New Assessor Account PIN', schoolId });
       e.target.reset();
       closeModal('modal-add-lecturer');
       refreshAllViews();
@@ -2723,7 +3238,7 @@
 
     function openCredentialSlipsModal() {
       document.getElementById('pin-slips-grid').innerHTML = getFilteredLecturers().map(l => {
-        const mailto = buildPinMailtoUrl(l.email, l.name, 'Assessor', l.pinEscrow, 'BUSPP Confidential Access PIN');
+        const mailto = buildPinMailtoUrl(l.email, l.name, 'Internal Assessor', l.pinEscrow, 'BUSPP Confidential Access PIN');
         return `
           <div class="bg-white border-2 border-dashed border-slate-300 rounded-xl p-4 space-y-2">
             <p class="text-[10px] font-bold text-bu-blue uppercase">${l.schoolId} • ${l.department} • ${l.staffId}</p>
@@ -2786,6 +3301,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       for (const a of state.actors) a.pinHash = await hashPinWithSalt(a.pinEscrow, a.salt);
       for (const l of state.lecturers) l.pinHash = await hashPinWithSalt(l.pinEscrow, l.salt);
+      for (const ex of state.externalExaminers) ex.pinHash = await hashPinWithSalt(ex.pinEscrow, ex.salt);
       for (const g of state.groups) {
         for (const m of g.members) {
           m.salt = m.salt || ('st' + Math.random().toString(36).slice(2, 6));
@@ -2796,7 +3312,7 @@
           m.lockedUntil = m.lockedUntil || 0;
         }
       }
-      await appendAuditLog({ action: 'BUSPP_BOOT_INIT', target: 'Unified Portal', beforeVal: 'Cold Boot', afterVal: 'Auth-Gated Roles + Sessions + Email Outbox' });
+      await appendAuditLog({ action: 'BUSPP_BOOT_INIT', target: 'Unified Portal', beforeVal: 'Cold Boot', afterVal: '6 Roles (Internal + External Examiner) + Sessions + Outbox' });
       selectLoginRole('coordinator');
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') document.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
